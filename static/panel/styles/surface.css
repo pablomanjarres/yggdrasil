@@ -3,7 +3,7 @@
   --wash: color-mix(in srgb, var(--brand) 9%, var(--panel));
 }
 .workspace-stage[data-color=pine] { --brand: #075e49; }
-.dark .workspace-stage[data-color=pine] { --brand: #b7e9b1; }
+[data-paper=dark] .workspace-stage[data-color=pine] { --brand: #b7e9b1; }
 .live-surface {
   display: flex; align-items: flex-start; justify-content: center; gap: clamp(16px, 2.3cqw, 36px);
   padding: 6px clamp(16px, 2.3cqw, 36px) 40px; overflow-wrap: anywhere;

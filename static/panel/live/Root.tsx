@@ -1,4 +1,4 @@
-import { useEffect, useInsertionEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUUpLeftIcon, CodeIcon, PauseIcon, PlayIcon } from '@phosphor-icons/react';
 import { defaults, type Code } from '../../../src/live/files';
@@ -54,6 +54,19 @@ export function Root({ d, sidebar, topbar, children, classes, shade }: Props) {
   }, [code]);
   const current = loaded?.code === code ? loaded : undefined;
   const styleError = useStyles(current && !current.error ? code : empty);
+  const shell = useRef<HTMLDivElement>(null);
+  // A personal background can be dark even with the light preference selected.
+  useLayoutEffect(() => {
+    const el = shell.current;
+    if (!el) return;
+    const rgb = getComputedStyle(el).backgroundColor.match(/^rgba?\((\d+), (\d+), (\d+)/);
+    if (!rgb) { delete el.dataset.paper; return; }
+    const [r,g,b] = rgb.slice(1).map(v => {
+      const c = Number(v)/255;
+      return c <= 0.04045 ? c/12.92 : ((c+0.055)/1.055) ** 2.4;
+    });
+    el.dataset.paper = 0.2126*r + 0.7152*g + 0.0722*b < 0.18 ? 'dark' : 'light';
+  }, [current, classes, d.workspace.accent]);
   const problem = current?.error || styleError;
   // Reparent the same page node when a new shell changes the DOM hierarchy.
   // The conversation, unsent input and open documents keep their React state.
@@ -66,7 +79,7 @@ export function Root({ d, sidebar, topbar, children, classes, shade }: Props) {
   const value = { programs: current?.programs ?? {}, data };
   return <>
     <div data-live-boundary="">
-      <div className={classes} data-color={d.workspace.accent} data-density={d.workspace.density}>
+      <div ref={shell} className={classes} data-color={d.workspace.accent} data-density={d.workspace.density}>
         <LiveContext.Provider value={value}>
           {shade}
           <Live name="App" parts={{ Sidebar: sidebar, Topbar: topbar, Tools: <Tools/>, Content: content }}/>

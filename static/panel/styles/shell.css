@@ -5,6 +5,8 @@ aside {
 .collapsed aside, .mobile { display: none; }
 .brand { display: flex; align-items: center; justify-content: space-between; height: 75px; padding: 0 1px 0 7px; }
 .brand img { width: 130px; }
+.app:not(.dark)[data-paper=dark] :is(.brand img,.mini-brand) { filter:brightness(0) invert(1); }
+.app.dark[data-paper=light] :is(.brand img,.mini-brand) { filter:brightness(0); }
 .brand .icon { color: var(--muted); }
 .new-tool { width: 100%; padding: 10px 12px; font-size: 14px; gap: 10px; margin: 7px 0 15px; border-radius: 9px; }
 kbd { margin-left: auto; font: 12px 'IBM Plex Sans'; opacity: .75; }
