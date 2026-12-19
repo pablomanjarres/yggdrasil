@@ -48,7 +48,7 @@ export function templates(): Tool[] {
     instruction: 'Turn this change description into release notes for developers. Write one heading and three short bullets. Keep issue keys. Never invent fixes.' }];
 }
 
-export async function request<T>(route: 'status' | 'run' | 'plan' | 'chat', data: object, signal?: AbortSignal): Promise<T> {
+export async function request<T>(route: 'status' | 'run' | 'plan' | 'chat' | 'project' | 'check', data: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch('/api/' + route, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-yggdrasil': '1' },
     body: JSON.stringify(data), signal, redirect: 'error',
