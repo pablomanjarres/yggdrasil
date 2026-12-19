@@ -33,7 +33,7 @@ export function Composer({ d, title, compact }: { d: Desk; title: string; compac
     <h1>{title}</h1>
     <form onSubmit={e => { e.preventDefault(); send(); }}>
       <textarea id="request" aria-label="Request" placeholder={hosted ? 'Ask Rovo to change this workspace or build a tool…' :
-        'Ask Claude to edit Workspace.jsx or run a shortcut…'}
+        'Ask Claude to redesign the app or build a tool…'}
         value={query} onChange={e => { setQuery(e.target.value); }}
         onKeyDown={e => {
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }

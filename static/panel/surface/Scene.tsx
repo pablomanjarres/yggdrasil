@@ -1,3 +1,4 @@
+import { Live } from '../live/Live';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowClockwiseIcon, ArrowUUpLeftIcon, CodeIcon, DotsSixIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { compileSource, defaultSource, visible, type Component } from '../../../src/surface';
@@ -52,28 +53,28 @@ function View({ d, root }: Props & { root: Component }) {
   const { side, width, title, accent } = root.props;
   return <div className="workspace-stage" data-color={accent || d.workspace.accent}>
     <div className="live-surface" data-width={width}>
-      {tabs.length > 0 && <section className="live-canvas" data-side={side}>
+      <Live name="Jira" parts={{
+      Canvas: <>{tabs.length > 0 && <section className="live-canvas" data-side={side}>
         <div className="live-tabs">{tabs.map((n,i) => <button key={i} className="small"
           aria-pressed={i === Math.min(tab,tabs.length-1)} onClick={() => choose(i)}>{n.props.title || 'View ' + (i+1)}</button>)}</div>
         {tabs.map((node,i) => <div className="live-flow" hidden={i !== Math.min(tab,tabs.length-1)} key={i}><Content node={node} d={d}/></div>)}
-      </section>}
-      <div className="live-center">
-        <div className="surface-strip">
+      </section>}</>,
+      Toolbar: <><div className="surface-strip">
           <button className="small" onClick={() => d.setCode(true)}><CodeIcon/>Workspace.jsx <span>v{d.revision}</span></button>
           {d.revision > 0 && <button className="small" disabled={d.busy} onClick={d.undo}><ArrowUUpLeftIcon/>Undo</button>}
           <div className="grow"/>
           {!hosted && <button className="small" onClick={() => d.setPage('bench')}>Back to chat</button>}
           <button className="icon" disabled={d.busy} title="Sync workspace" aria-label="Sync workspace"
             onClick={() => d.key ? d.refresh() : d.setPanel('issue')}><ArrowClockwiseIcon/></button>
-        </div>
-        <Composer d={d} title={title || 'What can I help you ship?'} compact={!!(tabs.length || dock)}/>
-        <div className="live-starters"><Content node={{ ...root, children: prompts }} d={d}/></div>
+        </div></>,
+      Composer: <><Composer d={d} title={title || 'What can I help you ship?'} compact={!!(tabs.length || dock)}/></>,
+      Results: <><div className="live-starters"><Content node={{ ...root, children: prompts }} d={d}/></div>
         {d.data?.partial && <p role="status" className="hint">Some Jira links are unavailable. Counts cover visible issues only.</p>}
         {d.active && !main.some(n => n.tag === 'Links') && <Results d={d}/>}
         <Content node={{ ...root, children: main }} d={d}/>
-        {!d.data && <button className="primary" onClick={() => d.setPanel('issue')}>Select issue</button>}
-      </div>
-      {dock && <Float d={d} node={dock}/>}
+        {!d.data && <button className="primary" onClick={() => d.setPanel('issue')}>Select issue</button>}</>,
+      Widgets: <>{dock && <Float d={d} node={dock}/>}</>,
+    }}/>
     </div>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { Live } from '../live/Live';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpIcon, StopCircleIcon, GitBranchIcon, PlusIcon, SlidersHorizontalIcon, MagicWandIcon, FlowArrowIcon, XIcon } from '@phosphor-icons/react';
 import type { Tool } from '../../../src/core/tools';
@@ -35,11 +36,12 @@ export function Workbench({ d }: { d: Desk }) {
   useEffect(() => {
     d.askLocal.current = text => {
       if (busy || !providers.model) return false;
-      void session.send('In my Jira Workspace.jsx, ' + text, 'chat', text);
+      void session.send(text, 'chat', text);
       return true;
     };
     return () => { d.askLocal.current = null; };
   }, [session]);
+  useEffect(() => { d.setLiveInput(input || source); }, [input, source]);
   const empty = !turns.length && !studio.open;
   const suggestion = active.find(t => t.id === pin && !appearance(t).shortcut);
   const action: 'chat' | 'plan' | Tool[] = plan ? 'plan' : chain ? sequence : plugin ? [plugin] : 'chat';
@@ -94,14 +96,11 @@ export function Workbench({ d }: { d: Desk }) {
   const reuse = (text: string) => { setInput(text.slice(0,12000)); choose(); };
   const refine = (t: Tool) => changeRequest('Change ' + t.name + ' to ');
   return <div className={'harness' + (empty ? ' fresh' : studio.open ? ' composing' : '')} hidden={d.page !== 'bench'}>
-    {studio.open ? <StudioView studio={studio} busy={busy}/> : <Widgets tools={tools} input={input || source} latest={input ? [] : session.latest} busy={busy}
+    <Live name="Chat" parts={{
+      Widgets: <>{studio.open ? <StudioView studio={studio} busy={busy}/> : <Widgets tools={tools} input={input || source} latest={input ? [] : session.latest} busy={busy}
       add={d.create} customize={() => d.setPanel('layout')} edit={t => d.configure(t,true)} choose={t => choose(t.id)}
-      run={t => input.trim() || source ? submit([t]) : choose(t.id)}/>}
-    <div className="lane">
-      {empty ? <div className="welcome">
-        <Grove/><h1>{mode === presets[0] ? 'What are we working on?' : mode.name}</h1>
-        {mode !== presets[0] && <p>{mode.instruction}</p>}
-      </div> : <div className="thread-scroll">
+      run={t => input.trim() || source ? submit([t]) : choose(t.id)}/>}</>,
+      Conversation: <>{empty ? <Live name="Welcome" parts={{ Grove: <Grove/> }} values={{ mode: mode === presets[0] ? '' : mode.name, instruction: mode.instruction }}/> : <div className="thread-scroll">
         <Thread session={session} tools={active} reuse={reuse} refine={refine}/>
         {suggestion && <div className="suggest">
           <p>You ran {suggestion.name} twice on its own. Pin it to your sidebar?</p>
@@ -112,23 +111,21 @@ export function Workbench({ d }: { d: Desk }) {
           <button className="small" onClick={session.dismiss}>Dismiss suggestion</button>
         </div>}
         <div ref={bottom}/>
-      </div>}
-      <div className="input-area">
-        <div className="message-box">
-          {(plan || plugin || chain) && <div className="selection">
+      </div>}</>,
+      Composer: <><Live name="Composer" parts={{
+      Selection: <>{(plan || plugin || chain) && <div className="selection">
             {plugin ? <Badge t={plugin}/> : plan ? <MagicWandIcon weight="duotone"/> : <FlowArrowIcon/>}
             <span>{plugin?.name ?? (plan ? 'Change harness' : sequence.map(t=>t.name).join(' → '))}</span>
             <button className="icon" aria-label="Back to chat" onClick={() => choose()}><XIcon/></button>
-          </div>}
-          <textarea aria-label="Message" ref={field} value={input} rows={2} maxLength={plan ? 1000 : 12000}
+          </div>}</>,
+      Field: <><textarea aria-label="Message" ref={field} value={input} rows={2} maxLength={plan ? 1000 : 12000}
             placeholder={plan ? 'Describe a widget, skill or layout change…' : plugin || chain ?
               source ? 'Use the last result or paste text…' : 'Paste text to run…' : studio.open ? 'Ask for an edit or change the layout…' : 'Message Yggdrasil…'}
             onKeyDown={e => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
               if (e.key === 'Escape') choose();
-            }} onChange={e => setInput(e.target.value)}/>
-          <div className="compose-actions">
-            <button className="icon" aria-label="Choose a tool" title="Choose a tool" onClick={() => menu.current?.showModal()}><PlusIcon/></button>
+            }} onChange={e => setInput(e.target.value)}/></>,
+      Actions: <><button className="icon" aria-label="Choose a tool" title="Choose a tool" onClick={() => menu.current?.showModal()}><PlusIcon/></button>
             <Modes selected={mode} custom={custom} choose={change} save={save} tools={all} disabled={busy}/>
             <div className="grow"/>
             <CanvasButton studio={studio} busy={busy}/>
@@ -136,19 +133,17 @@ export function Workbench({ d }: { d: Desk }) {
               <MagicWandIcon weight="duotone"/><span>Change harness</span></button>
             {pending ? <button className="submit" aria-label="Stop" onClick={session.stop}><StopCircleIcon/></button> :
               <button className="submit" aria-label="Send" disabled={busy || !canRun || (chain && !sequence.length)}
-                onClick={() => submit()}><ArrowUpIcon weight="bold"/></button>}
-          </div>
-        </div>
-        <p className="usage">{plan ? 'Claude sees your request and plugin settings. Review before applying.' :
+                onClick={() => submit()}><ArrowUpIcon weight="bold"/></button>}</>,
+      Usage: <><p className="usage">{plan ? 'App edits go live for you. Plugin changes open a preview.' :
           Array.isArray(action) ? (services ? 'Sends text to ' + services + '. Nothing is posted.' : 'Runs locally.') :
-          providers.model ? <Disclosure studio={studio} connected={providers.pangram}/> : 'Claude unavailable · Local tools still work'}</p>
-        {empty && <div className="ideas">
+          providers.model ? <Disclosure studio={studio} connected={providers.pangram}/> : 'Claude unavailable · Local tools still work'}</p></>,
+      Ideas: <>{empty && <div className="ideas">
           <button onClick={() => reuse('Write a LinkedIn post about catching a double refund with two simultaneous requests. Put a photo after the first paragraph and track it with Pangram.')}>Draft a post</button>
           <button onClick={() => reuse(example)}>Load example</button>
           <button onClick={() => changeRequest(idea)}><GitBranchIcon/>Add a release notes widget</button>
-        </div>}
-      </div>
-    </div>
+        </div>}</>,
+    }}/></>,
+    }}/>
     <dialog ref={menu} aria-label="Choose a tool" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
       <div className="panel tool-menu">
         <div className="section-heading"><h2>{mode.name} tools</h2>
