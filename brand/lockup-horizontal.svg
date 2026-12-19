@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 462.5 83" width="462.5" height="83" role="img" aria-label="Yggdrasil">
+<g transform="translate(0 1.5) scale(1.25)"><g fill="#00654B">
+    <path d="M29 5H35V61H29Z"/>
+    <circle cx="32" cy="5" r="5"/><circle cx="32" cy="61" r="3"/>
+    <path fill="none" stroke="#00654B" stroke-width="6" stroke-linecap="round"
+    d="M32 34C32 21 16 29 16 12M32 49C32 32 5 47 5 27M32 47C32 58 16 52 16 61"/>
+    <circle cx="16" cy="12" r="5"/><circle cx="5" cy="27" r="5"/><g transform="translate(64 0) scale(-1 1)"><path fill="none" stroke="#00654B" stroke-width="6" stroke-linecap="round"
+    d="M32 34C32 21 16 29 16 12M32 49C32 32 5 47 5 27M32 47C32 58 16 52 16 61"/>
+    <circle cx="16" cy="12" r="5"/><circle cx="5" cy="27" r="5"/></g>
+  </g></g><g transform="translate(98 0) scale(1)"><g fill="#0B302A" fill-rule="evenodd">
+    <path transform="translate(0)" d="M0 2H14L29 29 44 2H58L35 41V64H23V41Z"/>
+    <path transform="translate(45)" d="M36 18H47V60C47 75 38 83 23 83C14 83 7 80 2 75L8 67C12 71 17 73 23 73C31 73 36 69 36 61V57C33 61 28 64 21 64C9 64 0 54 0 40.5S9 17 21 17C28 17 33 20 36 24ZM11.5 40.5C11.5 48.5 16.5 54 24 54S36.5 48.5 36.5 40.5 31.5 27 24 27 11.5 32.5 11.5 40.5Z"/>
+    <path transform="translate(98)" d="M36 18H47V60C47 75 38 83 23 83C14 83 7 80 2 75L8 67C12 71 17 73 23 73C31 73 36 69 36 61V57C33 61 28 64 21 64C9 64 0 54 0 40.5S9 17 21 17C28 17 33 20 36 24ZM11.5 40.5C11.5 48.5 16.5 54 24 54S36.5 48.5 36.5 40.5 31.5 27 24 27 11.5 32.5 11.5 40.5Z"/>
+    <path transform="translate(151)" d="M36 0H47V64H36V58C33 62 28 65 21 65C9 65 0 55 0 41S9 17 21 17C28 17 33 20 36 24ZM11.5 41C11.5 49.5 16.5 55 24 55S36.5 49.5 36.5 41 31.5 27 24 27 11.5 32.5 11.5 41Z"/>
+    <path transform="translate(207)" d="M0 18H11V26C14 20 19 16 28 17V28C17 27 11.5 32 11.5 42V64H0Z"/>
+    <path transform="translate(237)" d="M2 25C7 20 14 17 23 17C36 17 43 24 43 36V64H32V59C29 63 23 65 17 65C7 65 0 60 0 51C0 41 8 36 22 36H32V35C32 29 28 26.5 22 26.5C16 26.5 12 28 8 32ZM32 44H22C15 44 11 46 11 50C11 54 14 56 19 56C27 56 32 52 32 46Z"/>
+    <path transform="translate(286)" d="M38 24L32 31C29 28 24 26 19 26C14 26 11 28 11 31C11 39 39 33 39 50C39 59 31 65 19 65C11 65 4 62 0 57L6 50C10 54 15 56 20 56C25 56 28 54 28 51C28 43 0 49 0 32C0 23 8 17 19 17C27 17 33 20 38 24Z"/>
+    <path transform="translate(331)" d="M1 18H12.5V64H1Z"/>
+    <path transform="translate(353)" d="M0 0H11.5V64H0Z"/>
+    <circle cx="337.75" cy="6.75" r="6.75"/>
+  </g></g>
+</svg>
