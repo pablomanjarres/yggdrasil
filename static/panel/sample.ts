@@ -1,0 +1,51 @@
+import type { Fact } from '../../src/core';
+import type { JiraReadResult } from '../../src/jira';
+import { createStore, type StorageAdapter } from '../../src/store';
+
+type Ticket = Required<Omit<Fact, 'direction'>>;
+function ticket(id: string, summary: string, status: string, assignee: string | null): Ticket {
+  const statusCategory = status === 'Done' ? 'done' : status === 'To do' ? 'new' : 'indeterminate';
+  return { id, key: 'PAY-' + id, summary, status, statusCategory, assignee };
+}
+const release = ticket('42', 'Release the checkout fix', 'In progress', 'Sam');
+const links: Fact[] = [
+  { ...ticket('7', 'Fix duplicate payment retries', 'In progress', 'Ada'), direction: 'blockedBy' },
+  { ...ticket('8', 'Verify the webhook signature', 'To do', null), direction: 'blockedBy' },
+  { ...ticket('9', 'Update the checkout SDK', 'Done', 'Ada'), direction: 'blockedBy' },
+  { ...ticket('10', 'Roll out to all merchants', 'To do', null), direction: 'blocks' },
+  { ...ticket('11', 'Document the rollback steps', 'To do', null), direction: 'other' },
+];
+export const tickets = [release, ...links];
+export function sampleRead(key: string): JiraReadResult {
+  const issue = tickets.find(t => t.key === key);
+  if (!issue) throw Error('Choose an issue from the sample project.');
+  const link = links.find(t => t.key === key);
+  const reversed = { blocks: 'blockedBy', blockedBy: 'blocks', other: 'other' } as const;
+  const facts = link ? [{ ...release, direction: reversed[link.direction] }] : links;
+  return { issue: { key, summary: issue.summary ?? '', status: issue.status ?? '' }, facts, partial: false, reasons: [] };
+}
+
+const prefix = 'yggdrasil.sample.v1.';
+const browserStorage: StorageAdapter = {
+  async get(key) {
+    const text = localStorage.getItem(prefix + key);
+    if (!text) return undefined;
+    const { value, expires } = JSON.parse(text);
+    if (!expires || expires > Date.now()) return value;
+    localStorage.removeItem(prefix + key);
+  },
+  async set(key, value, options) {
+    const expires = options?.ttlSeconds ? Date.now() + options.ttlSeconds * 1000 : undefined;
+    localStorage.setItem(prefix + key, JSON.stringify({ value, expires }));
+  },
+  async create(key, value) {
+    const insert = async () => {
+      if (localStorage.getItem(prefix + key) !== null) return false;
+      await this.set(key, value);
+      return true;
+    };
+    return navigator.locks ? navigator.locks.request(prefix + key, insert) : insert();
+  },
+  async delete(key) { localStorage.removeItem(prefix + key); },
+};
+export const sampleStore = createStore(browserStorage);
