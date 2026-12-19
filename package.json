@@ -9,7 +9,7 @@
     "start": "node --env-file-if-exists=.env.local local/server.mjs",
     "build": "node scripts/live-assets.mjs && next build static/panel --webpack",
     "typecheck": "node scripts/live-assets.mjs && tsc --noEmit",
-    "test": "node scripts/live-assets.mjs && vitest run",
+    "test": "node scripts/live-assets.mjs && vitest run --maxWorkers=3",
     "build:forge": "node scripts/live-assets.mjs && NEXT_PUBLIC_FORGE=1 next build static/panel --webpack && node scripts/forge-assets.mjs"
   },
   "dependencies": {
