@@ -6,12 +6,14 @@ function issueKey(issue: unknown) {
   return issue && typeof issue === 'object' && 'key' in issue ? String(issue.key) : '';
 }
 
-export function Tools() {
+export function Tools({ requested }: { requested?: {path:string} }) {
   const { programs, data } = useContext(LiveContext);
-  const [expanded, show] = useState(() => window.innerWidth >= 1120);
+  const [collapsed, collapse] = useState<{path:string} | null | undefined>(() => window.innerWidth >= 1120 ? null : undefined);
+  const expanded = collapsed !== requested;
   const [position, move] = useState<{left:number;top:number}>();
   const start = useRef([0,0]);
   const tools = Object.entries(programs).filter(([name]) => name.startsWith('tools/'));
+  tools.sort(([a],[b]) => Number(b === requested?.path) - Number(a === requested?.path));
   if (!tools.length) return null;
   return <section className="live-tools" aria-label="Personal tools" data-minimized={expanded ? undefined : ''} style={position}>
     <div className="tool-grip">
@@ -26,7 +28,7 @@ export function Tools() {
           move({ left: Math.max(5,Math.min(innerWidth - el.closest('section')!.offsetWidth - 5,e.clientX-start.current[0])),
             top: Math.max(5,Math.min(innerHeight - 50,e.clientY-start.current[1])) });
         }}><DotsSixIcon/>My tools</button>
-      <button className="icon" aria-label={expanded ? 'Minimize my tools' : 'Show my tools'} onClick={() => show(!expanded)}>
+      <button className="icon" aria-label={expanded ? 'Minimize my tools' : 'Show my tools'} onClick={() => collapse(expanded ? requested : null)}>
         {expanded ? <CaretUpIcon/> : <CaretDownIcon/>}
       </button>
     </div>

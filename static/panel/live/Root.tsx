@@ -86,7 +86,7 @@ export function Root({ d, sidebar, topbar, children, classes, shade }: Props) {
       <div ref={shell} className={classes} data-color={d.workspace.accent} data-density={d.workspace.density}>
         <LiveContext.Provider value={value}>
           {shade}
-          <Live name="App" parts={{ Sidebar: sidebar, Topbar: topbar, Tools: <Tools/>, Content: content }}/>
+          <Live name="App" parts={{ Sidebar: sidebar, Topbar: topbar, Tools: <Tools requested={d.requestedTool}/>, Content: content }}/>
           {createPortal(children,page)}
         </LiveContext.Provider>
       </div>
