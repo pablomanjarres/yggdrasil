@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Markdown from 'markdown-to-jsx';
-import { CopyIcon, CheckIcon, ArrowUpRightIcon, CircleNotchIcon, ArrowBendDownLeftIcon } from '@phosphor-icons/react';
+import { CopyIcon, FileTextIcon, CheckIcon, ArrowUpRightIcon, CircleNotchIcon, ArrowBendDownLeftIcon } from '@phosphor-icons/react';
 import type { Tool } from '../../../src/core/tools';
 import { Trace } from './Trace';
 import type { useThread } from './useThread';
@@ -34,7 +34,10 @@ export function Thread({ session, tools, reuse, refine }: {
       return <div className="turn" key={i}>
         {turn.mode !== session.turns[i-1]?.mode && <div className="mode-note">{turn.mode}</div>}
         <div className="user-bubble">{turn.sent}</div>
-        {turn.reply && <Reply text={turn.reply} use={() => reuse(turn.reply!)}/>}
+        {turn.reply && turn.document && <p>{turn.reply}</p>}
+        {turn.reply && !turn.document && <Reply text={turn.reply} use={() => reuse(turn.reply!)}/>}
+        {turn.document && <button className="canvas-link" disabled={session.busy} title="Open current draft"
+          onClick={session.studio.reveal}><FileTextIcon weight="duotone"/><span>{turn.document}</span><ArrowUpRightIcon/></button>}
         {turn.error && <p role="alert">{turn.error} <button className="small" onClick={() => reuse(turn.sent)}>Edit message</button></p>}
         {turn.revision !== undefined && <p className="mode-note">Change requested from v{turn.revision}</p>}
         {tool && offer && <button className="offer" disabled={session.busy}

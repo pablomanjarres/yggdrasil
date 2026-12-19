@@ -54,6 +54,15 @@ Choose **General**, **Code review**, **Release review** or **Writing** in the co
 
 The local server reads selected text formats up to 128 KB from Git. It skips hidden files, symlinks and common credential paths. Masking is best effort. **Changes** lists tracked checkout changes by name only. The editor and terminal are local features.
 
+### Draft beside chat
+
+Ask “Write a LinkedIn post about the double refund bug. Leave a spot for a screenshot.” The agent can open a canvas, write into it, arrange image slots and show floating meters. Try “Move the screenshot below the first paragraph and put the canvas on the right.” The next request uses your current edits.
+
+- Open the canvas from the composer to start by hand. Add paragraphs, headings, quotes, images or checklist items. Use the grip beside a block to move or remove it. **Canvas layout** changes the width, side and meters.
+- Drop in a local image. **Preview** hides the editing controls. **Copy text** leaves out the image and brief. Nothing is posted. Undo restores recent edits. Hiding the canvas keeps it in this chat. New chat, a profile switch or reload clears it.
+- When connected, **Pangram on drafts** lets the agent scan generated copy with an enabled automatic Pangram plugin. Turn it off before sending to keep scans manual. **Scan my edits** also sends your changes after a pause. Each scan may use credits. A score applies only to matching text. Fewer than 50 words will not run a scan.
+- A specific word target can trigger one additional model request to improve the count. The counter measures the result. Exact length can vary.
+
 ### Connect local providers
 
 Set the variables you need in an ignored `.env.local` at the repository root and restart the server. Keep credentials out of plugin instructions and exports.
@@ -65,7 +74,7 @@ Set the variables you need in an ignored `.env.local` at the repository root and
 | `PANGRAM_API_KEY` | Scan text through the Pangram REST API. The workbench skips scans under 50 words. |
 | `PANGRAM_RUNNER` | Optional absolute path to a trusted local Node adapter when no Pangram key is set. It reads text from stdin and returns JSON with `status` set to `checked` and the fields `fraction_human`, `fraction_ai_assisted` and `fraction_ai`. |
 
-Chat sends the current message, mode instructions, available tool names and recent exchanges to Claude. That context includes generated drafts. Running a plugin on pasted text does not add its raw input to later chat requests. New chat and reload clear the conversation. Text length runs in the browser. A model step sends its input and instructions to Claude. A scan sends the current text to Pangram. **Change with Claude** sends the change request and plugin settings, including skill instructions. Provider usage may incur charges. The app stores configuration revisions per local profile in this browser. Anyone with access to this browser can switch profiles. Inputs and run results stay out of the revision store.
+Chat sends the current message, mode instructions, available tool names and recent exchanges to Claude. That context includes the current canvas text, image briefs and any current Pangram scores. Image files and filenames stay in the tab. Running a plugin on pasted text does not add its raw input to later chat requests. New chat and reload clear the conversation. Text length runs in the browser. A model step sends its input and instructions to Claude. A scan sends the current text to Pangram. **Change with Claude** sends the change request and plugin settings, including skill instructions. Provider usage may incur charges. The app stores configuration revisions per local profile in this browser. Anyone with access to this browser can switch profiles. Inputs and run results stay out of the revision store.
 
 Use **Share a copy** in a plugin’s editor to export its [definition](plugins/personal-tool.schema.json). Importing creates a disabled copy. Review its instructions before enabling it. A definition selects built-in capabilities and display options. It cannot add scripts or endpoints. Try the [release notes plugin](plugins/release-notes.json).
 

@@ -9,7 +9,7 @@ let dir = "";
 let port = 0;
 /** @type {import("node:http").Server} */
 let server;
-/** @type {import("vitest").Mock<(pathname: string, body: unknown, signal: AbortSignal) => Promise<Record<string, unknown>>>} */
+/** @type {import("vitest").Mock<(pathname: string, body: unknown, signal: AbortSignal, preview?: (draft:string)=>void) => Promise<Record<string, unknown>>>} */
 const api = vi.fn();
 /** @type {import("vitest").Mock<(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => void>} */
 const page = vi.fn((_req, res) => void res.end("dev page"));
@@ -117,6 +117,23 @@ describe("host", () => {
 });
 
 describe("api", () => {
+  it("streams transient previews only to an opted-in chat and terminates with the validated result", async () => {
+    api.mockImplementation(async (_path, _body, _signal, preview) => {
+      preview?.("a\nb");
+      return { type: "canvas" };
+    });
+    const res = await post("/api/chat", {}, { accept: "application/x-ndjson" });
+    expect(res.headers["content-type"]).toEqual("application/x-ndjson");
+    expect(res.text.trim().split("\n").map(s => JSON.parse(s))).toEqual([{ draft: "a\nb" }, { result: { type: "canvas" } }]);
+    api.mockImplementation((_path, _body, _signal, preview) => {
+      preview?.("discard this");
+      throw new Error("internal detail");
+    });
+    const failed = await post("/api/chat", {}, { accept: "application/x-ndjson" });
+    expect(failed.text).toContain('"error":"Request failed"');
+    expect(failed.text).not.toContain("internal detail");
+  });
+
   it("calls the api with the pathname, body and a signal", async () => {
     api.mockResolvedValue({ tools: [] });
     const reply = await post("/api/tools/list?x=1", { a: 1 });

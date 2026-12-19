@@ -56,7 +56,7 @@ function history(messages) {
 }
 
 let active = 0;
-export async function api(path, body, signal) {
+export async function api(path, body, signal, onDraft) {
   const key = process.env.ANTHROPIC_API_KEY;
   const detector = process.env.PANGRAM_API_KEY;
   const file = process.env.PANGRAM_RUNNER;
@@ -73,7 +73,8 @@ export async function api(path, body, signal) {
       if (!key) reject('Connect Claude to chat. Local tools still work.');
       const focus = body.focus ?? '';
       if (typeof focus !== 'string' || focus.length > 600) reject('Check your mode instructions.');
-      return await chat(key, history(body.messages), list(body.tools).filter(t => t.enabled), signal, focus);
+      return await chat(key, history(body.messages), list(body.tools).filter(t => t.enabled), signal, focus,
+        body.canvas, onDraft, body.scores);
     }
     if (path === '/api/plan') {
       if (!key) reject('Connect the model before requesting changes.');

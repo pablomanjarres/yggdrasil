@@ -128,3 +128,36 @@ describe("plan", () => {
     }
   });
 });
+
+describe("chat canvas", () => {
+  const messages = [{ role: "user", content: "Draft a post about v2." }];
+  const blocks = [{ id: "p1", kind: "text", value: "v2 is out." }];
+  it("passes the canvas and only enabled tools to the canvas tool", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({
+      content: [{ type: "tool_use", id: "t", name: "compose_canvas", input: { message: "Drafted.", meters: ["length"], blocks } }], stop_reason: "tool_use",
+    })));
+    const result = await api("/api/chat", { messages, tools: [length, { ...pangram, enabled: false }], canvas: null });
+    expect(result).toEqual({ type: "canvas", text: "Drafted.", patch: { meters: ["length"], blocks } });
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body));
+    expect(body.tools[0].input_schema.properties.meters.items.enum).toEqual(["length"]);
+  });
+  it("refuses an unreadable canvas before calling the model", async () => {
+    await refused(api("/api/chat", { messages, tools: [], canvas: { title: "x" } }), /not readable/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("streams when a draft listener is given", async () => {
+    const event = (data) => `event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`;
+    const sse = [
+      { type: "message_start", message: { content: [], stop_reason: null } },
+      { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
+      { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Hi" } },
+      { type: "content_block_stop", index: 0 },
+      { type: "message_delta", delta: { stop_reason: "end_turn" } },
+      { type: "message_stop" },
+    ].map(event).join("");
+    fetchMock.mockResolvedValueOnce(new Response(sse, { headers: { "content-type": "text/event-stream" } }));
+    const onDraft = vi.fn();
+    expect(await api("/api/chat", { messages, tools: [], canvas: null }, undefined, onDraft)).toEqual({ type: "message", text: "Hi" });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1].body)).stream).toBe(true);
+  });
+});

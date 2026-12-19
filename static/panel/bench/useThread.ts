@@ -4,11 +4,12 @@ import { validateWorkspace } from '../../../src/store';
 import type { Desk } from '../useDesk';
 import { request, step, type Result } from './engine';
 import { withUI } from './layout';
+import { useStudio } from '../studio/useStudio';
+import { sendChat } from '../studio/chat';
 import type { Mode } from './modes';
 
-type Answer = { type: 'message' | 'plan'; text: string } | { type: 'run'; id: string };
 export type Turn = {
-  sent: string; mode: string; reply?: string; error?: string; results?: Result[];
+  sent: string; mode: string; document?: string; reply?: string; error?: string; results?: Result[];
   offer?: { id: string; source: string }; revision?: number;
 };
 
@@ -43,6 +44,7 @@ export function useThread(d: Desk, mode: Mode, all: Tool[], active: Tool[]) {
     return () => { control.abort(); current.current?.abort(); };
   }, []);
   useEffect(() => { setLatest([]); setPin(''); setPrevious(''); }, [d.revision]);
+  const studio = useStudio(active, providers.pangram, () => d.setSurface(null), d.page === 'bench' && !d.surface);
   const busy = !!pending || d.busy;
   const stop = () => current.current?.abort();
   const dismiss = () => { setPin(''); setPrevious(''); };
@@ -99,10 +101,25 @@ export function useThread(d: Desk, mode: Mode, all: Tool[], active: Tool[]) {
         update({ revision: d.revision });
         return;
       }
-      const answer = await request<Answer>('chat', {
-        messages: context(turns,text), tools: active, focus: mode.instruction,
-      }, signal);
-      if (answer.type === 'run') {
+      const answer = await sendChat({
+        messages: context(turns,text), tools: active, focus: mode.instruction, canvas: studio.canvas, scores: studio.scan.scores,
+      }, signal, draft => {
+        if (signal.aborted) return;
+        setPending('Writing in canvas');
+        studio.stream(draft);
+      });
+      if (signal.aborted) throw Error('Stopped.');
+      if (answer.type === 'canvas') {
+        const canvas = studio.apply(answer.patch,answer.goal);
+        setLatest([]);
+        update({ reply: answer.text, document: canvas.title || 'Draft' });
+      } else if (answer.type === 'run') {
+        const instrument = active.find(t => t.id === answer.id)?.kind;
+        if (studio.open && (instrument === 'pangram' || instrument === 'length')) {
+          studio.apply({ meters: Array.from(new Set([...studio.meters, instrument])) });
+          update({ reply: 'Opened the meter for the current draft.', document: studio.canvas?.title || 'Draft' });
+          return;
+        }
         const reply = [...turns].reverse().map(answerText).find(Boolean);
         if (!reply) throw Error('Please paste the text to run that plugin.');
         update({ offer: { id: answer.id, source: reply } });
@@ -116,8 +133,8 @@ export function useThread(d: Desk, mode: Mode, all: Tool[], active: Tool[]) {
       }
     } catch (error) {
       update({ error: signal.aborted ? 'Stopped.' : error instanceof Error ? error.message : 'Something went wrong.' });
-    } finally { setPending(''); }
+    } finally { studio.stream(null); setPending(''); }
   }
 
-  return { turns, pending, latest, source, pin, providers, busy, stop, dismiss, send };
+  return { studio, turns, pending, latest, source: studio.open ? studio.text : source, pin, providers, busy, stop, dismiss, send };
 }
