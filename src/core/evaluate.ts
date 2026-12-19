@@ -1,8 +1,8 @@
 import type { Evaluation, Fact, Plugin, Row } from './types';
+import { isOpen } from './dependencies';
 
 type Verdict = 'match' | 'miss' | 'unknown';
 
-const OPEN_CATEGORIES = new Set(['new', 'indeterminate']);
 const KEY_PATTERN = /^([A-Z][A-Z0-9_]*)-([1-9][0-9]*)$/;
 
 function relationVerdict(plugin: Plugin, fact: Fact): Verdict {
@@ -13,7 +13,7 @@ function statusVerdict(plugin: Plugin, fact: Fact): Verdict {
   if (plugin.status === 'any') return 'match';
   const category = fact.statusCategory;
   if (category === 'done') return plugin.status === 'done' ? 'match' : 'miss';
-  if (category !== undefined && OPEN_CATEGORIES.has(category)) return plugin.status === 'open' ? 'match' : 'miss';
+  if (isOpen(category)) return plugin.status === 'open' ? 'match' : 'miss';
   return 'unknown';
 }
 
