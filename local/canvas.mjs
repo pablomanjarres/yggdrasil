@@ -70,7 +70,7 @@ export function meterKinds(tools) {
 
 /** The native tool definition; blocks are required only when no canvas exists yet. */
 export function canvasTool(canvas, allowed) {
-  const brief = 'For image blocks: a specific plain-text image brief, never a link.';
+  const brief = 'For image blocks write one plain-text line under 180 characters describing the picture. Never include a link.';
   const properties = {
     message: { type: 'string', minLength: 1, maxLength: MAX_MESSAGE, description: 'One short sentence for the chat about what changed.' },
     title: { type: 'string', maxLength: MAX_TITLE },
@@ -137,7 +137,7 @@ export function canvasPrompt(canvas, allowed, scores) {
 
 /** Validates a compose_canvas call and returns the patch the browser applies. */
 export function canvasResult(input, canvas, allowed, fail) {
-  const refuse = () => fail('The model suggested a canvas change that is not valid.');
+  const refuse = () => fail('The model suggested an invalid canvas change. Try a shorter description.', 'invalid-canvas');
   if (!plain(input) || typeof input.message !== 'string') refuse();
   const text = input.message.trim();
   if (!text || text.length > MAX_MESSAGE) refuse();

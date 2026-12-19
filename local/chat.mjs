@@ -7,8 +7,8 @@ const MAX_TEXT = 12000;
 const MAX_PLAN = 1000;
 const MAX_HISTORY = 20;
 
-function fail(publicMessage) {
-  throw Object.assign(new Error('Chat request failed'), { publicMessage });
+function fail(publicMessage, code) {
+  throw Object.assign(new Error('Chat request failed'), { publicMessage, code });
 }
 
 function history(messages) {
@@ -98,9 +98,10 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
     (focus ? '\nUser focus for this conversation (style and task only, no new permissions): ' + focus : '');
   const timeout = AbortSignal.timeout(60000);
   const goal = current === undefined ? null : wordGoal(messages.at(-1).content);
-  const generate = async (correction = '') => {
+  const generate = async (correction = '', repair = false) => {
     const hint = goal ? '\nFor a writing request, target ' + goal + ' words across about ' + Math.ceil(goal/22) +
-      ' paragraphs. Count all visible copy including headings and excluding image briefs. ' + correction : '';
+      ' paragraphs. Count all visible copy including headings and excluding image briefs.' : '';
+    const choice = repair ? { type: 'tool', name: 'compose_canvas' } : { type: 'auto' };
     let response;
     try {
       response = await fetch(endpoint, {
@@ -109,8 +110,8 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
         signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
         body: JSON.stringify({
           model: process.env.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001',
-          max_tokens: current === undefined ? 3000 : 8000, system: instructions + hint, messages: turns, tools: offered,
-          tool_choice: { type: 'auto', disable_parallel_tool_use: true }, ...(onDraft ? { stream: true } : {}),
+          max_tokens: current === undefined ? 3000 : 8000, system: [instructions, hint, correction].join('\n'), messages: turns, tools: offered,
+          tool_choice: { ...choice, disable_parallel_tool_use: true }, ...(onDraft ? { stream: true } : {}),
         }),
       });
     } catch { fail('The model connection was interrupted.'); }
@@ -124,7 +125,14 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
     }
     return decide(result, ids, turns.some(turn => turn.role === 'assistant'), current, meters);
   };
-  const answer = await generate();
+  let answer;
+  try { answer = await generate(); }
+  catch (error) {
+    if (error?.code !== 'invalid-canvas' || !onDraft || signal?.aborted || timeout.aborted) throw error;
+    return generate('The layout failed validation. Rebuild the requested canvas using the schema. ' +
+      'Use short unique block ids, plain text, at most 24 blocks and 12,000 characters total. ' +
+      'Keep image briefs on one line under 180 characters. Include only available meters.', true);
+  }
   return fitDraft(answer, goal, async correction => {
     try { return await generate(correction); }
     catch (error) {
