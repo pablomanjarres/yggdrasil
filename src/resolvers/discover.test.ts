@@ -36,6 +36,20 @@ const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body }
 describe('discover', () => {
   beforeEach(() => forge.requestJira.mockReset());
 
+  it('finds work in active sprints by the number of open incoming blockers', async () => {
+    forge.requestJira.mockResolvedValue(ok({issues:[
+      issue('PAY-1', [outward('2','PAY-2','new')]),
+      issue('PAY-2', [inward('1','PAY-1'), inward('3','PAY-3','done')]),
+      issue('PAY-4', [inward('1','PAY-1'), inward('2','PAY-2')]),
+    ]}));
+    await expect(discover({mode:'sprint'}, ctx)).resolves.toEqual([
+      {key:'PAY-4', summary:'PAY-4 summary', count:2},
+      {key:'PAY-2', summary:'PAY-2 summary', count:1},
+    ]);
+    expect(decodeURIComponent(forge.requestJira.mock.calls[0]![0])).toContain('sprint in openSprints()');
+    await expect(discover({mode:'other'}, ctx)).rejects.toThrow('invalid-input');
+  });
+
   it('issues one read-only search and ranks the top three by distinct open outward blocks', async () => {
     forge.requestJira.mockResolvedValue(
       ok({
