@@ -12,23 +12,32 @@ import type { Desk } from './useDesk';
 
 function IssuePicker({ d }: { d: Desk }) {
   const [key, set] = useState(d.key);
+  const [sprint, setSprint] = useState(true);
   const [items, setItems] = useState<Awaited<ReturnType<Desk['discover']>> | null>();
   const discover = d.discover;
   useEffect(() => {
     if (!hosted || d.locked) return;
     let current = true;
-    discover().then(rows => current && setItems(rows), () => current && setItems(null));
+    discover(sprint).then(rows => current && setItems(rows), () => current && setItems(null));
     return () => { current = false; };
-  }, [discover, d.locked]);
+  }, [discover, d.locked, sprint]);
   return hosted ? <>
     {!d.locked && <div className="impact-picker">
-      <h3>Which fix would help the most?</h3>
+      <div className="discovery-modes" role="group" aria-label="Find issues">
+        {['Sprint recovery','Dependency impact'].map((name,i) =>
+          <button key={name} className="small" aria-pressed={sprint === !i} onClick={() => {
+            if (sprint !== !i) { setItems(undefined); setSprint(!i); }
+          }}>{name}</button>)}
+      </div>
+      <h3>{sprint ? 'Who needs a backup plan?' : 'Which fix would help the most?'}</h3>
       <p className="hint" role="status">{items === undefined ? 'Looking for blockers in Jira…'
         : items === null ? 'Could not search for blockers. Open an issue by key below.'
+        : sprint && !items.length ? 'No blocked work found in recent active sprint issues. Try Dependency impact or enter a key.'
         : !items.length ? 'No open blockers found in recent work. Try an issue with a Blocks link.'
+        : sprint ? 'Pick a blocked ticket to find other work in the same sprint.'
         : 'Recent blockers ranked by visible open issues waiting on each one.'}</p>
       {items?.map(item => <button key={item.key} className="option" disabled={d.busy} onClick={() => d.refresh(item.key, '')}>
-        <strong>{item.key}</strong><span>{item.summary}</span><b>{item.count} waiting</b>
+        <strong>{item.key}</strong><span>{item.summary}</span><b>{item.count} {sprint ? item.count === 1 ? 'blocker' : 'blockers' : 'waiting'}</b>
       </button>)}
     </div>}
     <form onSubmit={e => { e.preventDefault(); void d.refresh(key.trim().toUpperCase(), ''); }}>
