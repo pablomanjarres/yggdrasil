@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, LockKeyhole } from 'lucide-react';
+import { CheckIcon, LockKeyIcon } from '@phosphor-icons/react';
 import { evaluate, validatePlugin, type Plugin, type PluginField } from '../../src/core';
 import type { Workspace } from '../../src/store';
 import { changedRule, describe, orderOf, saveRule, starters, toggle } from './rules';
@@ -40,7 +40,7 @@ export function ToolEditor({ d }: { d: Desk }) {
     <fieldset><legend>Show fields</legend><div className="choices">{columns.map(field =>
       <button type="button" key={field} aria-pressed={plugin.fields.includes(field)} disabled={field === 'key'}
         onClick={() => set({ ...plugin, fields: toggle(plugin.fields, field) })}>
-        {plugin.fields.includes(field) && <Check/>}{field === 'key' ? 'Issue key' : field[0].toUpperCase() + field.slice(1)}
+        {plugin.fields.includes(field) && <CheckIcon/>}{field === 'key' ? 'Issue key' : field[0].toUpperCase() + field.slice(1)}
       </button>)}</div></fieldset>
     <Options label="Results" value={plugin.view} choices={{ list: 'List', count: 'Count' }}
       select={view => set({ ...plugin, view })}/>
@@ -79,7 +79,7 @@ export function Preview({ d }: { d: Desk }) {
   const changed = next.plugins.filter(p => changedRule(d.workspace, { ...next, plugins: [p] }));
   const expired = d.revision !== d.draft.baseRevision || d.draft.expiresAt <= Date.now();
   return <>
-    <p className="privacy"><LockKeyhole/>Only you · {!workflow && d.key + ' · '}v{d.draft.baseRevision} → v{d.draft.baseRevision + 1}</p>
+    <p className="privacy"><LockKeyIcon weight="duotone"/>Only you · {!workflow && d.key + ' · '}v{d.draft.baseRevision} → v{d.draft.baseRevision + 1}</p>
     {workflow && <ToolDiff d={d}/>}
     {changes(d.workspace, next).map(line => <p key={line}>{line}</p>)}
     <div data-density={next.density} data-color={next.accent}>

@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ArrowUp, ChevronDown, GitPullRequestArrow, Plus, SlidersHorizontal, UserRoundX, Zap } from 'lucide-react';
+import { ArrowUpIcon, BarricadeIcon, CaretDownIcon, KeyboardIcon, PlusIcon, SlidersHorizontalIcon,
+  UserCircleDashedIcon } from '@phosphor-icons/react';
 import { shortcut } from '../../src/core/commands';
 import { enabledPlugins } from '../../src/store';
 import { hosted } from './host';
 import { Grove } from './Grove';
+import { ProductMark } from './ProductMark';
 import { starters } from './rules';
 import type { Desk } from './useDesk';
 
@@ -34,12 +36,12 @@ export function Composer({ d }: { d: Desk }) {
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
         }}/>
       <div className="flex items-center gap-2">
-        <button className="icon add" type="button" onClick={() => d.edit()} aria-label="Make a tool" title="Make a tool"><Plus/></button>
+        <button className="icon add" type="button" onClick={() => d.edit()} aria-label="Make a tool" title="Make a tool"><PlusIcon/></button>
         <button className="mode" type="button" onClick={() => d.setPanel('help')}>
-          <Zap/>{hosted ? 'Ask Rovo' : 'Shortcuts'}<ChevronDown/>
+          {hosted ? <ProductMark product="rovo"/> : <KeyboardIcon weight="duotone"/>}{hosted ? 'Ask Rovo' : 'Shortcuts'}<CaretDownIcon/>
         </button>
         <div className="grow"/>
-        <button className="submit" disabled={d.busy || !query.trim()} aria-label={hosted ? 'Ask Rovo' : 'Run shortcut'}><ArrowUp/></button>
+        <button className="submit" disabled={d.busy || !query.trim()} aria-label={hosted ? 'Ask Rovo' : 'Run shortcut'}><ArrowUpIcon weight="bold"/></button>
       </div>
     </form>
     {unrecognized && query === unrecognized && <p className="hint" role="status">Local mode uses fixed shortcuts. <button onClick={() => d.setPanel('help')}>
@@ -48,10 +50,10 @@ export function Composer({ d }: { d: Desk }) {
       {starters.map((plugin, i) => {
         const saved = enabled.find(p => p.name === plugin.name);
         return <button key={plugin.id} onClick={() => saved ? d.refresh(d.key, saved.id) : d.startTool(plugin)}>
-          {i ? <UserRoundX/> : <GitPullRequestArrow/>}{plugin.name}
+          {i ? <UserCircleDashedIcon weight="duotone"/> : <BarricadeIcon weight="duotone"/>}{plugin.name}
         </button>;
       })}
-      <button onClick={() => d.edit()}><SlidersHorizontal/>Custom tool</button>
+      <button onClick={() => d.edit()}><SlidersHorizontalIcon weight="duotone"/>Custom tool</button>
     </div>
   </section>;
 }
