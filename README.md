@@ -79,7 +79,7 @@ Use **Jira tools** to share a plugin definition and **Import plugin** to preview
 
 The local Claude and Pangram adapters stay on the local server. The separate Jira export runs as Forge Custom UI on a Jira global page and an issue panel. Resolvers read Jira as the current user. The same evaluator and revision store serve the panel and the Rovo actions. Rovo can save a draft. Only the panel can apply it.
 
-Build the separate Jira resource with `pnpm build:forge`. For a fresh installation, [sign in to Forge](https://developer.atlassian.com/platform/forge/getting-started/) and [register your own app](https://developer.atlassian.com/platform/forge/cli-reference/register/) to set the app ID locally. Run `forge lint`, then `forge deploy -e development` and `forge install -e development` on a development site. Live Jira and Rovo integration still needs verification on a registered installation.
+Build the separate Jira resource with `pnpm build:forge`. For a fresh installation, [sign in to Forge](https://developer.atlassian.com/platform/forge/getting-started/) and [register your own app](https://developer.atlassian.com/platform/forge/cli-reference/register/) to set the app ID locally. Run `forge lint`, then `forge deploy -e development` and `forge install -e development` on a development site. After installation, open **Apps → Yggdrasil** and enter an issue key, or expand **Yggdrasil** on an issue. **Release check** shows open blockers and missing owners. Select **Blocker owners** to preview a saved check. If Rovo is available, ask Yggdrasil to run it on the same issue. See the [Jira app privacy policy](PRIVACY.md) for the data it reads and stores.
 
 Run `pnpm typecheck`, `pnpm test` and `pnpm build` to check the local harness.
 

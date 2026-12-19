@@ -1,0 +1,25 @@
+# Yggdrasil for Jira privacy policy
+
+Effective December 19, 2026
+
+This policy covers the Yggdrasil app installed in Jira Cloud through Atlassian Forge. The [local workbench](README.md#connect-local-providers) runs separately and has its own optional provider connections.
+
+## What the app reads
+
+When you open an issue or run a tool, Yggdrasil uses your Jira permissions to read the issue, its links and the linked work you can see. It uses issue keys and IDs, link types, summaries, statuses and assignee display names to show dependencies and identify missing owners. It reads these details from Jira on demand. It does not write to your Jira issues or save a copy of these results in its workspace store.
+
+## What the app saves
+
+Yggdrasil uses your Atlassian account ID in Forge storage keys to keep your settings separate from those of other users on the same installation. The workspace contains tool names and rules, display preferences, pending changes and a revision history. Avoid putting personal information or confidential text into tool names.
+
+Drafts expire after 30 minutes. Applying or discarding a draft clears it. Applied revisions remain in the installation's Forge storage. Undo adds a revision that restores earlier settings and preserves the history. Removing a tool from the current workspace leaves its earlier revisions intact. After an administrator uninstalls the app, [Atlassian’s storage retention policy](https://developer.atlassian.com/platform/forge/storage-reference/hosted-storage-data-lifecycle/) applies.
+
+## Rovo and sharing
+
+If you use Rovo, Atlassian processes the prompt, issue context and relevant tool inputs and results. Your organization’s Rovo settings and [Atlassian privacy policy](https://www.atlassian.com/legal/privacy-policy) apply. The installed Forge app has no external provider connections. It does not send your Jira data to the separate local workbench.
+
+**Share a copy** exports a tool name and its rule. Recipients run that copy with their own access. **Copy brief** includes issue details and may include assignee names. Check who can see the destination before pasting a brief.
+
+## Questions and requests
+
+For help with access, correction or deletion, start with your Jira site administrator. For product support, contact the maintainer through [Yggdrasil Issues](https://github.com/pablomanjarres/yggdrasil/issues). Issues are public. Leave out account IDs, ticket details, credentials and personal information.
