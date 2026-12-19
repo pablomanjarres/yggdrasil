@@ -12,10 +12,30 @@ import type { Desk } from './useDesk';
 
 function IssuePicker({ d }: { d: Desk }) {
   const [key, set] = useState(d.key);
-  return hosted ? <form onSubmit={e => { e.preventDefault(); void d.refresh(key.trim().toUpperCase(), ''); }}>
-    <label>Jira issue key<input autoFocus required value={key} placeholder="PAY-42" onChange={e => set(e.target.value)}/></label>
-    <footer><button className="primary">Load issue</button></footer>
-  </form> : <>{tickets.map(t => <button key={t.key} className="option" onClick={() => d.refresh(t.key)}>
+  const [items, setItems] = useState<Awaited<ReturnType<Desk['discover']>> | null>();
+  const discover = d.discover;
+  useEffect(() => {
+    if (!hosted || d.locked) return;
+    let current = true;
+    discover().then(rows => current && setItems(rows), () => current && setItems(null));
+    return () => { current = false; };
+  }, [discover, d.locked]);
+  return hosted ? <>
+    {!d.locked && <div className="impact-picker">
+      <h3>Which fix would help the most?</h3>
+      <p className="hint" role="status">{items === undefined ? 'Looking for blockers in Jira…'
+        : items === null ? 'Could not search for blockers. Open an issue by key below.'
+        : !items.length ? 'No open blockers found in recent work. Try an issue with a Blocks link.'
+        : 'Recent blockers ranked by visible open issues waiting on each one.'}</p>
+      {items?.map(item => <button key={item.key} className="option" disabled={d.busy} onClick={() => d.refresh(item.key, '')}>
+        <strong>{item.key}</strong><span>{item.summary}</span><b>{item.count} waiting</b>
+      </button>)}
+    </div>}
+    <form onSubmit={e => { e.preventDefault(); void d.refresh(key.trim().toUpperCase(), ''); }}>
+      <label>Jira issue key<input autoFocus required value={key} placeholder="PAY-42" onChange={e => set(e.target.value)}/></label>
+      <footer><button className="primary" disabled={d.busy}>Load issue</button></footer>
+    </form>
+  </> : <>{tickets.map(t => <button key={t.key} className="option" onClick={() => d.refresh(t.key)}>
     <strong>{t.key}</strong>{t.summary}{t.key === d.key && <CheckIcon/>}
   </button>)}</>;
 }

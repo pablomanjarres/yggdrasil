@@ -13,6 +13,9 @@ export function session(profile: string) {
     return invoke<T>(name, payload) as Promise<T>;
   }
   return {
+    async discover() {
+      return call<import('../../src/resolvers/discover').Impact[]>('discover');
+    },
     async load(): Promise<State> {
       if (hosted) return call<State>('load');
       return { snapshot: await sampleStore.current(profile), draft: await sampleStore.getDraft(profile) };
