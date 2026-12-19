@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUUpLeftIcon, CheckIcon, CopyIcon, EyeIcon, FileTextIcon, NotePencilIcon, SlidersHorizontalIcon, XIcon, ArticleIcon } from '@phosphor-icons/react';
 import { ProductMark } from '../ProductMark';
 import { Blocks } from './Blocks';
+import { Tabs } from './Tabs';
 import type { Studio } from './useStudio';
 import { blank } from './canvas';
 
@@ -34,13 +35,14 @@ export function Editor({ studio, busy }: StudioProps) {
   useEffect(() => {
     const view = scroll.current;
     if (view) view.scrollTop = partial !== null ? view.scrollHeight : 0;
-  }, [partial]);
+  }, [partial, studio.id]);
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(''), 1800);
     return () => clearTimeout(timer);
   }, [copied]);
   return <section className="sheet" aria-label="Writing canvas" data-width={c.width} data-side={c.side}>
+    <Tabs studio={studio} busy={busy}/>
     <div className="sheet-top">
       <button className="icon" title="Undo canvas edit" aria-label="Undo canvas edit" disabled={busy || !studio.canUndo}
         onClick={studio.undo}><ArrowUUpLeftIcon/></button>
