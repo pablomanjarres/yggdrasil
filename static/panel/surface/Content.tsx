@@ -4,7 +4,7 @@ import { evaluate } from '../../../src/core';
 import { visible, type Component } from '../../../src/surface';
 import type { Desk } from '../useDesk';
 import { Matches, Results } from '../Results';
-import { Release } from '../Release';
+import { IssueFlow } from '../IssueFlow';
 
 const icons = { people: UsersIcon, flag: FlagIcon, branch: GitBranchIcon, check: CheckCircleIcon,
   warning: WarningIcon, clock: ClockIcon, list: ListChecksIcon };
@@ -46,7 +46,7 @@ function Block({ node, d, preview }: Props) {
     case 'Prompt': return <button className="live-prompt" disabled={preview} onClick={() => {
       d.setQuery(p.text); document.getElementById('request')?.focus();
     }}>{p.label || p.text}<ArrowUpRightIcon/></button>;
-    case 'Release': return preview ? <div className="hint">Release check · {d.key}</div> : <Release d={d}/>;
+    case 'Release': return preview ? <div className="hint">Release check · {d.key}</div> : <IssueFlow d={d}/>;
     case 'Links': return preview ? <div className="hint">Linked issues · {d.key}</div> : d.data ? <Results d={d}/> : null;
     default: return <div className={tag === 'Row' ? 'live-row' : 'live-flow'}>
       {preview && tag === 'Canvas' && <h2>{p.title || 'Canvas'}</h2>}
