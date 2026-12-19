@@ -11,7 +11,8 @@ vi.mock("/src/live/guide.ts", () => ({ codeGuide: "GUIDE" }));
 vi.mock("./stream.mjs", () => ({ readStream: vi.fn() }));
 const { chat } = await import("./chat.mjs");
 const { backgroundColor, wantsCode } = await import("../src/live/intent.ts");
-const { backgroundEdit, contrast, themeWithBackground } = await import("./theme.mjs");
+const { backgroundEdit } = await import("./theme.mjs");
+const { contrast, themeWithBackground } = await import("../src/live/palette.ts");
 
 const KEY = "sample-model-key-0000";
 /** @type {import("vitest").Mock<(url: string, init: RequestInit) => Promise<Response>>} */
