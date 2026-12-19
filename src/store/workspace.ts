@@ -1,5 +1,6 @@
 import { validatePlugin, type Plugin } from '../core';
 import { defaultTools, validateTool, type Tool } from '../core/tools';
+import { validateCode } from '../live/files';
 import { compileSource, defaultSource } from '../surface';
 import type { Accent, Density, Workspace } from './types';
 
@@ -8,7 +9,7 @@ export const MAX_TOOLS = 12;
 export const MAX_SOURCE_LENGTH = 12000;
 const DENSITIES: readonly Density[] = ['compact', 'comfortable'];
 const ACCENTS: readonly Accent[] = ['pine', 'blue', 'plum'];
-const WORKSPACE_KEYS = ['plugins', 'disabled', 'hidden', 'order', 'density', 'accent', 'tools', 'source'];
+const WORKSPACE_KEYS = ['plugins', 'disabled', 'hidden', 'order', 'density', 'accent', 'tools', 'source', 'code'];
 
 export function defaultWorkspace(): Workspace {
   return { plugins: [], disabled: [], hidden: [], order: [], density: 'comfortable', accent: 'pine' };
@@ -83,6 +84,15 @@ function sourceText(value: unknown, installed: Set<string>, errors: string[]): s
   return value;
 }
 
+/** Validates personal code overrides through the owner of the file contract. */
+function codeFiles(value: unknown, errors: string[]): Record<string, string> | undefined {
+  try {
+    return validateCode(value);
+  } catch (error) {
+    errors.push(`code: ${error instanceof Error ? error.message : 'invalid code'}`);
+  }
+}
+
 /** The Workspace.jsx program in effect: the saved one, or the default. */
 export function currentSource(workspace: Workspace): string {
   return workspace.source ?? defaultSource;
@@ -134,11 +144,13 @@ export function validateWorkspace(input: unknown): WorkspaceResult {
   if (!accent) errors.push('accent must be pine, blue or plum');
   const tools = input.tools === undefined ? undefined : toolList(input.tools, errors);
   const source = input.source === undefined ? undefined : sourceText(input.source, installed, errors);
+  const code = input.code === undefined ? undefined : codeFiles(input.code, errors);
 
   if (errors.length || !density || !accent) return { ok: false, errors };
   const workspace: Workspace = { plugins, disabled, hidden, order, density, accent };
   if (tools) workspace.tools = tools;
   if (source !== undefined) workspace.source = source;
+  if (code !== undefined) workspace.code = code;
   return { ok: true, workspace };
 }
 

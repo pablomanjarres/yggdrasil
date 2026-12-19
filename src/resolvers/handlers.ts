@@ -1,4 +1,5 @@
 import type { JiraReadResult } from '../jira';
+import { applyCode } from '../live/files';
 import { StoreError, validateWorkspace, type Draft, type Snapshot, type Store, type Workspace } from '../store';
 import { contextIssueKey, payloadOf, RequestError, requireRevision, requireString, resolverAccount } from './context';
 
@@ -7,6 +8,13 @@ export function workspaceOf(input: unknown): Workspace {
   const result = validateWorkspace(input);
   if (!result.ok) throw new StoreError('invalid-workspace', result.errors);
   return result.workspace;
+}
+
+/** Merges code edits into a workspace. An empty override map means the shipped code. */
+export function withCodeEdits(workspace: Workspace, edits: unknown): Workspace {
+  const code = applyCode(workspace.code ?? {}, edits);
+  const { code: _previous, ...rest } = workspace;
+  return workspaceOf(Object.keys(code).length ? { ...rest, code } : rest);
 }
 
 export type ReadIssue = (issueKey: string) => Promise<JiraReadResult>;
@@ -19,6 +27,7 @@ export type Handlers = {
   apply(payload: unknown, context: unknown): Promise<Snapshot>;
   discard(payload: unknown, context: unknown): Promise<void>;
   saveSource(payload: unknown, context: unknown): Promise<Snapshot>;
+  saveCode(payload: unknown, context: unknown): Promise<Snapshot>;
   undo(payload: unknown, context: unknown): Promise<Snapshot>;
 };
 
@@ -66,6 +75,21 @@ export function createHandlers({ store, read }: Services): Handlers {
       const { workspace } = await store.current(account);
       const source = requireString(input, 'source', 12000);
       return store.commit(account, { ...workspace, source }, requireRevision(input, 'baseRevision'));
+    },
+
+    async saveCode(payload, context) {
+      const account = resolverAccount(context);
+      const input = payloadOf(payload, ['edits', 'baseRevision']);
+      const baseRevision = requireRevision(input, 'baseRevision');
+      const { workspace } = await store.current(account);
+      let next: Workspace;
+      try {
+        next = withCodeEdits(workspace, input.edits);
+      } catch (error) {
+        if (error instanceof StoreError) throw error;
+        throw new RequestError('invalid-input', error instanceof Error ? error.message.slice(0, 300) : 'invalid edits');
+      }
+      return store.commit(account, next, baseRevision);
     },
 
     async undo(payload, context) {

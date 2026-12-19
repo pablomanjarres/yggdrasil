@@ -1,0 +1,31 @@
+.app {
+  --paper: #fdfdfb;
+  --panel: #fff;
+  --rail: #f3f5f1;
+  --ink: #1d2925;
+  --muted: #647069;
+  --border: #e2e6df;
+  --edge: #d9dfd8;
+  --hover: #e9ede7;
+  --brand: #075e49;
+  --button: white;
+  --wash: color-mix(in srgb, var(--brand) 9%, var(--panel));
+  --space: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100dvh;
+  display: flex;
+}
+.app.dark {
+  color-scheme: dark;
+  --paper: #141916;
+  --panel: #1b211e;
+  --rail: #101412;
+  --ink: #f2f6f1;
+  --muted: #a1b1a8;
+  --border: #2a352e;
+  --edge: #36433b;
+  --hover: #253129;
+  --brand: #b7e9b1;
+  --button: #0b302a;
+}

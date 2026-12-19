@@ -5,12 +5,12 @@
   "license": "MIT",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
-    "dev": "node --env-file-if-exists=.env.local local/server.mjs --dev",
+    "dev": "node scripts/live-assets.mjs && node --env-file-if-exists=.env.local local/server.mjs --dev",
     "start": "node --env-file-if-exists=.env.local local/server.mjs",
-    "build": "next build static/panel --webpack",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "build:forge": "NEXT_PUBLIC_FORGE=1 next build static/panel --webpack && node scripts/forge-assets.mjs"
+    "build": "node scripts/live-assets.mjs && next build static/panel --webpack",
+    "typecheck": "node scripts/live-assets.mjs && tsc --noEmit",
+    "test": "node scripts/live-assets.mjs && vitest run",
+    "build:forge": "node scripts/live-assets.mjs && NEXT_PUBLIC_FORGE=1 next build static/panel --webpack && node scripts/forge-assets.mjs"
   },
   "dependencies": {
     "@babel/parser": "7.29.21",
@@ -25,17 +25,21 @@
     "diff": "^9.0.0",
     "markdown-to-jsx": "^7.7.17",
     "next": "16.3.8",
+    "postcss": "8.5.14",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "19.2.7",
-    "react-dom": "19.2.7"
+    "react-dom": "19.2.7",
+    "sucrase": "3.35.1"
   },
   "devDependencies": {
     "@babel/types": "7.29.20",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "ajv": "^8.20.0",
-    "postcss": "^8.4.49",
+    "binaryen": "132.0.0",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
     "vitest": "^4.1.6"

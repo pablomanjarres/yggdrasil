@@ -1,2 +1,2 @@
 export { handler } from './resolvers';
-export { draftChange, listTools, readSource, runTool, writeSource } from './rovo';
+export { draftChange, listTools, readAppCode, readSource, runTool, writeAppCode, writeSource } from './rovo';

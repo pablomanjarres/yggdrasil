@@ -15,6 +15,8 @@ export type Workspace = {
   tools?: Tool[];
   /** The personal Workspace.jsx program. A missing source means the default program. */
   source?: string;
+  /** Personal overrides of the app's own files by name. A missing map means the shipped code. */
+  code?: Record<string, string>;
 };
 
 export type Snapshot = { revision: number; workspace: Workspace };

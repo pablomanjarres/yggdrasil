@@ -1,3 +1,4 @@
+import { applyCode, type Edits } from '../../src/live/files';
 import type { JiraReadResult } from '../../src/jira';
 import type { Draft, Snapshot, Workspace } from '../../src/store';
 import { sampleRead, sampleStore } from './sample';
@@ -18,6 +19,13 @@ export function session(profile: string) {
     },
     async read(issueKey: string) {
       return hosted ? call<JiraReadResult>('read', { issueKey }) : sampleRead(issueKey);
+    },
+    async saveCode(edits: Edits, baseRevision: number) {
+      if (hosted) return call<Snapshot>('saveCode', { edits, baseRevision });
+      const { workspace } = await sampleStore.current(profile);
+      const { code, ...other } = workspace;
+      const next = applyCode(code ?? {}, edits);
+      return sampleStore.commit(profile, Object.keys(next).length ? { ...other, code: next } : other, baseRevision);
     },
     async saveSource(source: string, baseRevision: number) {
       if (hosted) return call<Snapshot>('saveSource', { source, baseRevision });

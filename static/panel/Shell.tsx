@@ -1,3 +1,5 @@
+import { Root } from './live/Root';
+import { Live } from './live/Live';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpRightIcon, BookOpenIcon, PuzzlePieceIcon, CaretDownIcon, CaretUpDownIcon, QuestionIcon, DatabaseIcon, FileArrowDownIcon, LinkIcon, ListIcon, MoonIcon, SidebarSimpleIcon, PlusIcon, SlidersHorizontalIcon, SunIcon, ArrowUUpLeftIcon, XIcon, GitBranchIcon, ChatCircleDotsIcon, NotePencilIcon, CodeIcon } from '@phosphor-icons/react';
 import { ProjectButtons } from './project/Project';
@@ -27,15 +29,12 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
     return () => window.removeEventListener('keydown', keydown);
   }, [d]);
   function close() { setMenu(false); }
-  return <div className={'app' + (d.dark ? ' dark' : '') + (collapsed ? ' collapsed' : '') + (menu ? ' expanded' : '')}
-    data-color={workspace.accent} data-density={workspace.density}>
-    {menu && <button aria-label="Close menu" className="shade" onClick={close} />}
-    <aside onClick={close}>
-      <div className="brand"><img src={(d.dark ? night : light).src} alt="Yggdrasil" />
+  const sidebar = <Live name="Sidebar" parts={{
+      Brand: <><div className="brand"><img src={(d.dark ? night : light).src} alt="Yggdrasil" />
         <button className="icon" aria-label="Collapse sidebar" onClick={() => setCollapsed(true)}><SidebarSimpleIcon/></button>
-      </div>
-      <button className="new-tool" onClick={d.create}><PlusIcon/>{page === 'bench' ? 'Add plugin' : 'New tool'}<kbd>⌥ N</kbd></button>
-      <nav>
+      </div></>,
+      Create: <><button className="new-tool" onClick={d.create}><PlusIcon/>{page === 'bench' ? 'Add plugin' : 'New tool'}<kbd>⌥ N</kbd></button></>,
+      Navigation: <><nav>
         {!hosted && <button aria-current={page === 'bench' ? 'page' : undefined}
           onClick={() => setPage('bench')}><ChatCircleDotsIcon/>Chat</button>}
         <button aria-current={page === 'home' && !active ? 'page' : undefined}
@@ -44,8 +43,8 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
           <PuzzlePieceIcon weight="duotone"/>{hosted ? 'My tools' : 'Jira tools'}{workspace.plugins.length > 0 && <small>{workspace.plugins.length}</small>}
         </button>
         <button onClick={() => setPanel('import')}><FileArrowDownIcon/>Import plugin</button>
-      </nav>
-      <nav className="grow overflow-auto">
+      </nav></>,
+      Shortcuts: <><nav className="grow overflow-auto">
         {!!pinned.length && <h3>Pinned plugins</h3>}
         {pinned.map(t => <button key={t.id} onClick={() => {
           setPage('bench');
@@ -56,23 +55,22 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
           onClick={() => d.refresh(d.key, p.id)}><PuzzlePieceIcon weight="duotone"/><span className="truncate">{p.name}</span></button>)}
         <button onClick={() => d.refresh(d.key, '')}><LinkIcon/>All links</button>
         {!tools.length && <button className="subtle" onClick={() => d.edit()}><PlusIcon/>Add a shortcut</button>}
-      </nav>
-      <nav>
+      </nav></>,
+      Settings: <><nav>
         {d.revision > 0 && <button onClick={d.undo}><ArrowUUpLeftIcon/>Undo change<small>v{d.revision}</small></button>}
         <button onClick={() => setPanel('help')}><QuestionIcon/>Quick guide</button>
         <button onClick={() => setPanel('settings')}><SlidersHorizontalIcon/>Settings</button>
-      </nav>
-      <button className="profile" onClick={() => setPanel(hosted ? 'settings' : 'profile')}>
+      </nav></>,
+      Profile: <><button className="profile" onClick={() => setPanel(hosted ? 'settings' : 'profile')}>
         <span className="avatar">{hosted ? 'Y' : d.profile === 'alex' ? 'AM' : 'SR'}</span>
         <span>{person}<small>{hosted ? 'Only you' : 'Local workspace'}</small></span>
         {!hosted && <CaretUpDownIcon/>}
-      </button>
-    </aside>
-    <main>
-      <header>
-        <button className="icon mobile" aria-label="Open navigation" onClick={() => setMenu(true)}><ListIcon/></button>
-        {collapsed && <button className="icon desktop" aria-label="Show sidebar" onClick={() => setCollapsed(false)}><SidebarSimpleIcon/></button>}
-        {page === 'bench' ? <button className="context" onClick={() => setPanel('profile')}>
+      </button></>,
+    }}/>;
+  const topbar = <Live name="Topbar" parts={{
+      Navigation: <><button className="icon mobile" aria-label="Open navigation" onClick={() => setMenu(true)}><ListIcon/></button>
+        {collapsed && <button className="icon desktop" aria-label="Show sidebar" onClick={() => setCollapsed(false)}><SidebarSimpleIcon/></button>}</>,
+      Context: <>{page === 'bench' ? <button className="context" onClick={() => setPanel('profile')}>
           {collapsed ? <img className="mini-brand" src={(d.dark ? night : light).src} alt="Yggdrasil"/> : <GitBranchIcon/>}
           <span>{person}</span><CaretDownIcon/>
         </button> : <button className="context" onClick={() => d.locked ? openSource(d.key) : setPanel('issue')}>
@@ -80,20 +78,18 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
           {d.data && <span className="truncate">{d.data.issue.summary}</span>}
           {d.locked ? <ArrowUpRightIcon/> : <CaretDownIcon/>}
         </button>}
-        {page === 'bench' && <button className="icon" aria-label="New chat" title="New chat" onClick={d.newThread}><NotePencilIcon/></button>}
-        <div className="flex-1"/>
-        {page === 'bench' && <ProjectButtons d={d}/>}
-        <button className="icon" title="Workspace.jsx" aria-label="Edit workspace source" onClick={() => d.setCode(true)}><CodeIcon/></button>
+        {page === 'bench' && <button className="icon" aria-label="New chat" title="New chat" onClick={d.newThread}><NotePencilIcon/></button>}</>,
+      Project: <>{page === 'bench' && <ProjectButtons d={d}/>}</>,
+      Actions: <><button className="icon" title="Edit app source" aria-label="Edit app source" onClick={() => d.openEditor(true)}><CodeIcon/></button>
         {d.draft && <button className="draft" aria-label="Review draft" onClick={() => setPanel('preview')}><BookOpenIcon/>Draft</button>}
         {!hosted && page !== 'bench' && <button className="sample" onClick={() => setPanel('profile')}><DatabaseIcon/>Sample data</button>}
         <button className="icon" aria-label={d.dark ? 'Light mode' : 'Dark mode'} onClick={() => {
           d.setDark(!d.dark);
           if (!hosted) localStorage.setItem('ygg.theme', d.dark ? 'light' : 'dark');
-        }}>{d.dark ? <SunIcon weight="duotone"/> : <MoonIcon weight="duotone"/>}</button>
-      </header>
-      {children}
-    </main>
-  </div>;
+        }}>{d.dark ? <SunIcon weight="duotone"/> : <MoonIcon weight="duotone"/>}</button></>,
+    }}/>;
+  return <Root d={d} sidebar={sidebar} topbar={topbar} classes={'app' + (d.dark ? ' dark' : '') + (collapsed ? ' collapsed' : '') + (menu ? ' expanded' : '')}
+    shade={menu && <button aria-label="Close menu" className="shade" onClick={close} />}>{children}</Root>;
 }
 
 export function Notice({ d }: { d: Desk }) {

@@ -1,0 +1,29 @@
+.live-tools {
+  position: fixed; top: 78px; left: 20px; z-index: 14; width: min(294px, calc(100vw - 40px));
+  max-height: calc(100dvh - 138px); overflow: auto; padding: 6px 12px;
+  border: 1px solid var(--edge); border-radius: 15px; background: var(--panel); color: var(--ink);
+  box-shadow: 0 8px 36px #14241e0c, 0 3px 7px #14241e06;
+}
+.app:not(.collapsed) .live-tools { left: clamp(228px, 19vw, 272px); }
+.tool-grip { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:13px; }
+.tool-grip button:first-child { cursor: move; touch-action: none; padding: 4px; }
+.live-tool { padding: 14px 4px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.live-tool :is(h1,h2,h3) { font-weight:600; margin: 0 0 10px; line-height: 1.3; }
+.live-tool label { display: block; margin: 8px 0; font-size:13px; color:var(--muted); }
+.live-tool :is(input:not([type=checkbox],[type=radio]), textarea, select) {
+  display: block; width:100%; border:1px solid var(--edge); padding:6px 9px; border-radius:8px;
+  margin:4px 0; color:var(--ink); background:var(--paper);
+}
+.live-tool button { background:var(--wash); color:var(--brand); padding:6px 10px; font-weight:500; }
+.live-tool output { display:block; font-size:20px; font-weight:600; }
+@media (max-width: 980px) {
+  .app:not(.collapsed) .live-tools { left:12px; }
+  .live-tools { max-height: 42dvh; top:68px; left:12px; }
+}
+
+@media (min-width: 1120px) {
+  .app:has(.live-tools) .bench-wrap:not(.split) .harness:not(.composing) .lane {
+    margin-left: min(320px, 25vw); min-width: 0;
+  }
+}
+.app .live-tools[data-minimized] { width: fit-content; height: auto; }

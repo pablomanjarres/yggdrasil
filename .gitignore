@@ -11,3 +11,5 @@ out/
 next-env.d.ts
 .forge/
 static/panel/forge-dist/
+static/panel/live/generated/
+src/live/catalog.json

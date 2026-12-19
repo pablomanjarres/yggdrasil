@@ -1,3 +1,5 @@
+import { checkEdits } from './live/programs';
+import type { Edits } from '../../src/live/files';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Fact, Plugin } from '../../src/core';
 import type { Tool } from '../../src/core/tools';
@@ -11,6 +13,8 @@ type Panel = 'edit' | 'preview' | 'share' | 'settings' | 'profile' | 'issue' | '
 type Notice = { text: string; error?: boolean };
 
 export function useDesk() {
+  const [editor, openEditor] = useState(false);
+  const [liveInput, setLiveInput] = useState('');
   const [code, setCode] = useState(false);
   const [profile, setProfile] = useState('alex');
   const host = useMemo(() => session(profile), [profile]);
@@ -78,13 +82,29 @@ export function useDesk() {
     catch (error) { setNotice({ text: explain(error), error: true }); }
     finally { pending.current = false; setBusy(false); }
   }
-  const sync = useSync(host, ready && !busy && !code && !panel, revision, draft?.id, state => {
+  const sync = useSync(host, ready && !busy && !editor && !code && !panel, revision, draft?.id, state => {
     setSnapshot(state.snapshot); setDraft(state.draft);
     if (state.snapshot.revision !== revision) {
       setActive(''); setPage('home');
       setNotice({ text: 'Your workspace updated to v' + state.snapshot.revision + '.' });
     } else if (state.draft) setNotice({ text: 'Rovo prepared a draft. Choose Review draft.' });
   });
+  const checkCode = (edits: Edits) => checkEdits(workspace.code ?? {}, edits,
+    { issue: data?.issue ?? null, facts: data?.facts ?? [], input: liveInput });
+  const saveCode = async (edits: Edits) => {
+    let saved = false;
+    await perform(async () => {
+      try { await checkCode(edits); }
+      catch (error) {
+        setNotice({ text: String(error).slice(0,300), error: true });
+        return;
+      }
+      const next = await host.saveCode(edits, revision);
+      setSnapshot(next);
+      saved = true;
+    });
+    return saved;
+  };
   const saveSource = async (source: string) => {
     let saved = false;
     await perform(async () => {
@@ -96,8 +116,9 @@ export function useDesk() {
     return saved;
   };
   function switchProfile(next: string) {
+    if (pending.current) return;
     if (next !== profile) {
-      setReady(false); setSurface(null); selectShortcut(''); setProfile(next); setActive(''); setQuery(''); setTool(undefined); setData(undefined);
+      setLiveInput(''); openEditor(false); setCode(false); setReady(false); setSurface(null); selectShortcut(''); setProfile(next); setActive(''); setQuery(''); setTool(undefined); setData(undefined);
       setSnapshot({ workspace: defaultWorkspace(), revision: 0 }); setDraft(null);
     }
     setPanel(null); setNotice(undefined);
@@ -145,7 +166,7 @@ export function useDesk() {
     sync(); setQuery('');
     setNotice({ text: 'Rovo opened. Your workspace will update here.' });
   });
-  return { code, setCode, saveSource, profile, surface, setSurface, askLocal, attach, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
+  return { liveInput, setLiveInput, editor, openEditor, saveCode, checkCode, code, setCode, saveSource, profile, surface, setSurface, askLocal, attach, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
     data, key, detail, setDetail, active, setActive, editing, setEditing, notice, setNotice,
     busy, ready, locked, dark, setDark, refresh, preview, startTool, edit, apply, discard, undo, ask, create, tool, configure, interfaceFirst, shortcut, selectShortcut,
     thread, newThread: () => { selectShortcut(''); setThread(n => n + 1); setPage('bench'); } };

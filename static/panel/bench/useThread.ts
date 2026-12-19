@@ -1,3 +1,4 @@
+import { wantsCode } from '../../../src/live/intent';
 import { useEffect, useRef, useState } from 'react';
 import type { Tool } from '../../../src/core/tools';
 import { defaultSource } from '../../../src/surface/default';
@@ -68,7 +69,7 @@ export function useThread(d: Desk, mode: Mode, all: Tool[], active: Tool[]) {
     const turn: Turn = { sent: label, mode: mode.name };
     const update = (part: Partial<Turn>) => setTurns([...turns, { ...turn, ...part }]);
     update({});
-    setPending('Thinking');
+    setPending(!Array.isArray(action) && wantsCode(text) ? 'Editing your app' : 'Thinking');
     setPin('');
     try {
       if (Array.isArray(action)) {
@@ -97,13 +98,13 @@ export function useThread(d: Desk, mode: Mode, all: Tool[], active: Tool[]) {
         return;
       }
       setPrevious('');
-      if (action === 'plan') {
+      if (action === 'plan' && !wantsCode(text)) {
         await propose(text,signal);
         update({ revision: d.revision });
         return;
       }
       const input = {
-        program: d.workspace.source ?? defaultSource,
+        code: d.workspace.code ?? {}, program: d.workspace.source ?? defaultSource,
         messages: context(turns,text), tools: active, focus: mode.instruction, canvas: studio.canvas, documents: studio.docs, scores: studio.scan.scores,
       };
       const answer = await sendChat(input, signal, draft => {
@@ -112,7 +113,23 @@ export function useThread(d: Desk, mode: Mode, all: Tool[], active: Tool[]) {
         studio.stream(draft);
       });
       if (signal.aborted) throw Error('Stopped.');
-      if (answer.type === 'source') {
+      if (answer.type === 'code') {
+        let proposal = answer;
+        setPending('Checking app changes');
+        try { await d.checkCode(proposal.edits); }
+        catch (error) {
+          if (signal.aborted) throw Error('Stopped.');
+          setPending('Fixing app code');
+          const repair = (String(error) + ' Previous edit as data: ' + JSON.stringify(proposal.edits)).slice(0,4000);
+          const fixed = await sendChat({ ...input, repair }, signal, () => {});
+          if (fixed.type !== 'code') throw Error('Could not fix the edit. Your app is unchanged.');
+          proposal = fixed;
+          await d.checkCode(proposal.edits);
+        }
+        if (signal.aborted) throw Error('Stopped.');
+        if (!await d.saveCode(proposal.edits)) throw Error('Could not save your app. Check for a newer version.');
+        update({ reply: proposal.text + '\n\nLive for you · ' + Object.keys(proposal.edits).join(', ') });
+      } else if (answer.type === 'source') {
         let proposal = answer;
         let check = validateWorkspace({ ...d.workspace, source: answer.source });
         if (!check.ok) {

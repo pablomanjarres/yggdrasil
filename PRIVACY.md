@@ -10,13 +10,13 @@ When you open an issue or run a tool, Yggdrasil uses your Jira permissions to re
 
 ## What the app saves
 
-Yggdrasil uses your Atlassian account ID in Forge storage keys to keep your settings separate from those of other users on the same installation. The workspace contains tool names and rules, display preferences, pending changes, personal Workspace.jsx source and a revision history. This includes text in components such as notes, labels and checklists. Avoid putting personal information, confidential text or issue details into tool names or source.
+Yggdrasil uses your Atlassian account ID in Forge storage keys to keep your settings separate from those of other users on the same installation. The workspace contains tool names and rules, display preferences, pending changes, personal TSX, CSS and Workspace.jsx source and a revision history. This includes text in components such as notes, labels and checklists. Avoid putting personal information, confidential text or issue details into tool names or source.
 
 Drafts expire after 30 minutes. Applying or discarding a draft clears it. Applied revisions remain in the installation's Forge storage. Undo adds a revision that restores earlier settings and preserves the history. Removing a tool from the current workspace leaves its earlier revisions intact. After an administrator uninstalls the app, [Atlassian’s storage retention policy](https://developer.atlassian.com/platform/forge/storage-reference/hosted-storage-data-lifecycle/) applies.
 
 ## Rovo and sharing
 
-If you use Rovo, Atlassian processes the prompt, issue context, workspace source and relevant tool inputs and results. Confirming a workspace source update saves a personal revision. Your organization’s Rovo settings and [Atlassian privacy policy](https://www.atlassian.com/legal/privacy-policy) apply. The installed Forge app has no external provider connections. It does not send your Jira data to the separate local workbench.
+If you use Rovo, Atlassian processes the prompt, issue context, app source, personal overrides and relevant tool inputs and results. Confirming a workspace source update saves a personal revision. Your organization’s Rovo settings and [Atlassian privacy policy](https://www.atlassian.com/legal/privacy-policy) apply. The installed Forge app has no external provider connections. It does not send your Jira data to the separate local workbench.
 
 **Share a copy** exports a tool name and its rule. Recipients run that copy with their own access. **Copy brief** includes issue details and may include assignee names. Check who can see the destination before pasting a brief.
 
