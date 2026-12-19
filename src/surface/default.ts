@@ -1,7 +1,9 @@
 // Workspace.jsx is the starting program for a new personal workspace.
 export const defaultSource = `<Workspace title="Release review" side="left" width="regular">
-  <Prompt label="Build a follow-up tool" text="Build me an interactive floating tool called Follow-ups. List each open blocker and its owner for the current issue. Let me check off who I contacted and show a live count of who is left. Use the linked Jira data. Only change my app." />
-  <Prompt label="Track missing owners" text="Build a floating count of unassigned open blockers, with a list of their keys and summaries in a canvas. Keep the release check and linked issues." />
+  {waiting > 0 && <Prompt label="Draft updates by owner" text="Build a chart for the people waiting on this fix and let me draft updates for each person." />}
+  {waiting > 0 && <Prompt label="Build a recheck list" text="Build a personal floating checklist for after this fix. Group the tickets by whether they still have other blockers, need verification or have no other visible blocker. Show remaining blocker keys. Let me check off each ticket as I verify it and count how many are left." />}
+  {blockers > 0 && <Prompt label="Build a follow-up tool" text="Build me an interactive floating tool called Follow-ups. List each open blocker and its owner for the current issue. Let me check off who I contacted and show a live count of who is left. Use the linked Jira data. Only change my app." />}
+  {linked === 0 && <Prompt label="Build a release checklist" text="Build a floating personal release checklist with tests, rollback, monitoring and an editable list of extra checks. Count remaining checks. Never approve a release." />}
   <Release />
   <Links />
 </Workspace>`;
@@ -15,7 +17,7 @@ Use <Row>...</Row> for columns. Use <Heading text="..." />, <Note text="..." />,
 Define tools inline with unique IDs. Example:
 <Tool id="open-owners" name="Open owners" relation="blockedBy" status="open" assignee="any" fields="key,assignee,status" view="list" icon="people" />
 relation blockedBy|blocks|any, status open|done|any, assignee assigned|unassigned|any, view list|count, fields comma-separated beginning with key then any of summary,status,assignee. icon people|flag|branch|check|clock|warning|list. Names use letters, numbers and spaces only. Do not reuse a saved plugin id.
-A JSX child can be conditional, e.g. {blockers > 0 && <Note text="Check the blockers" />}. Counters are blockers, unassigned, linked, done. Operators >, >=, <, <=, ===, !== with integer constants.
+A JSX child can be conditional, e.g. {blockers > 0 && <Note text="Check the blockers" />}. Counters are blockers (open issues blocking this one), waiting (open issues waiting on this one), unassigned, linked, done. Operators >, >=, <, <=, ===, !== with integer constants.
 For live numbers use Tool with view="count". For example:
 <Float corner="top-right"><Tool id="missing" name="Unassigned handoffs" relation="blocks" assignee="unassigned" view="count" icon="flag" /></Float>
 <Canvas title="Checklist"><Check text="Confirm the owner" /><Check text="Verify the rollback plan" /></Canvas>

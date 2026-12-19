@@ -22,7 +22,7 @@ function guard(valid: unknown, message: string): asserts valid {
 
 function readTest(test: Expr): Test {
   guard(test.type === 'BinaryExpression' && test.left.type === 'Identifier' &&
-    ['blockers','unassigned','linked','done'].includes(test.left.name) &&
+    ['blockers','waiting','unassigned','linked','done'].includes(test.left.name) &&
     ['>','>=','<','<=','===','!=='].includes(test.operator) && test.right.type === 'NumericLiteral' &&
     Number.isSafeInteger(test.right.value), 'Use a comparison such as blockers > 0.');
   return { counter: test.left.name, op: test.operator, value: test.right.value };

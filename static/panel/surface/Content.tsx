@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRightIcon, CheckCircleIcon, ClockIcon, FlagIcon, GitBranchIcon, ListChecksIcon, UsersIcon, WarningIcon, ImageIcon } from '@phosphor-icons/react';
 import { evaluate } from '../../../src/core';
+import { dependencies, isOpen } from '../../../src/core/dependencies';
 import { visible, type Component } from '../../../src/surface';
 import type { Desk } from '../useDesk';
 import { Matches, Results } from '../Results';
@@ -11,9 +12,11 @@ const icons = { people: UsersIcon, flag: FlagIcon, branch: GitBranchIcon, check:
 
 export function counters(d: Desk) {
   const facts = d.data?.facts ?? [];
+  const { blockingThis, waitingOnThis } = dependencies({facts});
   return {
     linked: facts.length,
-    blockers: facts.filter(f => f.direction === 'blockedBy' && f.statusCategory && f.statusCategory !== 'done').length,
+    blockers: blockingThis.length,
+    waiting: isOpen(d.data?.issue.statusCategory) ? waitingOnThis.length : 0,
     unassigned: facts.filter(f => f.assignee === null).length,
     done: facts.filter(f => f.statusCategory === 'done').length,
   };
