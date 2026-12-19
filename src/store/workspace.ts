@@ -1,12 +1,14 @@
 import { validatePlugin, type Plugin } from '../core';
 import { defaultTools, validateTool, type Tool } from '../core/tools';
+import { compileSource, defaultSource } from '../surface';
 import type { Accent, Density, Workspace } from './types';
 
 export const MAX_PLUGINS = 20;
 export const MAX_TOOLS = 12;
+export const MAX_SOURCE_LENGTH = 12000;
 const DENSITIES: readonly Density[] = ['compact', 'comfortable'];
 const ACCENTS: readonly Accent[] = ['pine', 'blue', 'plum'];
-const WORKSPACE_KEYS = ['plugins', 'disabled', 'hidden', 'order', 'density', 'accent', 'tools'];
+const WORKSPACE_KEYS = ['plugins', 'disabled', 'hidden', 'order', 'density', 'accent', 'tools', 'source'];
 
 export function defaultWorkspace(): Workspace {
   return { plugins: [], disabled: [], hidden: [], order: [], density: 'comfortable', accent: 'pine' };
@@ -59,6 +61,38 @@ function toolList(value: unknown, errors: string[]): Tool[] {
   return tools;
 }
 
+/** Compiles a present source. Its tools live apart from plugins, so their IDs may not collide. */
+function sourceText(value: unknown, installed: Set<string>, errors: string[]): string | undefined {
+  if (typeof value !== 'string' || value.length === 0) {
+    errors.push('source must be a non-empty string');
+    return undefined;
+  }
+  if (value.length > MAX_SOURCE_LENGTH) {
+    errors.push(`source exceeds ${MAX_SOURCE_LENGTH} characters`);
+    return undefined;
+  }
+  try {
+    const { tools } = compileSource(value);
+    for (const tool of tools) {
+      if (installed.has(tool.id)) errors.push(`source tool ${tool.id} collides with a saved plugin`);
+    }
+  } catch (error) {
+    errors.push(`source: ${error instanceof Error ? error.message : 'invalid source'}`);
+    return undefined;
+  }
+  return value;
+}
+
+/** The Workspace.jsx program in effect: the saved one, or the default. */
+export function currentSource(workspace: Workspace): string {
+  return workspace.source ?? defaultSource;
+}
+
+/** Tools defined by the workspace source, separate from installed plugins. */
+export function sourceTools(workspace: Workspace): Plugin[] {
+  return compileSource(currentSource(workspace)).tools;
+}
+
 /** The personal tools in a workspace: its own list, or the defaults when it has none. */
 export function workspaceTools(workspace: Workspace): Tool[] {
   return workspace.tools ?? defaultTools();
@@ -99,10 +133,13 @@ export function validateWorkspace(input: unknown): WorkspaceResult {
   if (!density) errors.push('density must be compact or comfortable');
   if (!accent) errors.push('accent must be pine, blue or plum');
   const tools = input.tools === undefined ? undefined : toolList(input.tools, errors);
+  const source = input.source === undefined ? undefined : sourceText(input.source, installed, errors);
 
   if (errors.length || !density || !accent) return { ok: false, errors };
   const workspace: Workspace = { plugins, disabled, hidden, order, density, accent };
-  return { ok: true, workspace: tools ? { ...workspace, tools } : workspace };
+  if (tools) workspace.tools = tools;
+  if (source !== undefined) workspace.source = source;
+  return { ok: true, workspace };
 }
 
 /** Plugins in display order: listed order first, then the rest as installed. */
