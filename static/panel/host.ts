@@ -1,9 +1,12 @@
 import { applyCode, type Edits } from '../../src/live/files';
 import type { JiraReadResult } from '../../src/jira';
+import type { Recovery } from '../../src/core/recovery';
+import { dependencies, isOpen } from '../../src/core/dependencies';
 import type { Draft, Snapshot, Workspace } from '../../src/store';
-import { sampleRead, sampleStore } from './sample';
+import { sampleRead, sampleRecovery, sampleStore } from './sample';
 
 export const hosted = process.env.NEXT_PUBLIC_FORGE === '1';
+export type IssueData = JiraReadResult & { recovery?: Recovery };
 type State = { snapshot: Snapshot; draft: Draft | null };
 
 export function session(profile: string) {
@@ -13,15 +16,19 @@ export function session(profile: string) {
     return invoke<T>(name, payload) as Promise<T>;
   }
   return {
-    async discover() {
-      return call<import('../../src/resolvers/discover').Impact[]>('discover');
+    async discover(sprint = false) {
+      return call<import('../../src/resolvers/discover').Impact[]>('discover', sprint ? {mode:'sprint'} : {});
     },
     async load(): Promise<State> {
       if (hosted) return call<State>('load');
       return { snapshot: await sampleStore.current(profile), draft: await sampleStore.getDraft(profile) };
     },
-    async read(issueKey: string) {
-      return hosted ? call<JiraReadResult>('read', { issueKey }) : sampleRead(issueKey);
+    async read(issueKey: string): Promise<IssueData> {
+      const data = hosted ? await call<JiraReadResult>('read', { issueKey }) : sampleRead(issueKey);
+      if (!isOpen(data.issue.statusCategory) || !dependencies(data).blockingThis.length) return data;
+      const recovery = hosted ? await call<Recovery>('recovery', { issueKey }).catch((): Recovery =>
+        ({scope:'unavailable', label:'', partial:true, candidates:[]})) : sampleRecovery(issueKey);
+      return { ...data, recovery };
     },
     async saveCode(edits: Edits, baseRevision: number) {
       if (hosted) return call<Snapshot>('saveCode', { edits, baseRevision });

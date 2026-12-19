@@ -44,7 +44,8 @@ export function Root({ d, sidebar, topbar, children, classes, shade }: Props) {
   const code = paused ? empty : personal;
   const active = !!Object.keys(personal).length;
   useEffect(() => { pause(false); }, [d.revision]);
-  const data = useMemo(() => ({ issue: d.data?.issue ?? null, facts: d.data?.facts ?? [], partial: d.data?.partial ?? true, input: d.liveInput }),
+  const data = useMemo(() => ({ issue: d.data?.issue ?? null, facts: d.data?.facts ?? [], partial: d.data?.partial ?? true,
+    recovery: d.data?.recovery, input: d.liveInput }),
     [d.data,d.liveInput]);
   // A CSS-only edit must keep the same compiled functions and their live tool state.
   const key = useMemo(() => JSON.stringify([

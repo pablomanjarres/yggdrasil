@@ -16,7 +16,10 @@ export function useSync(host: Host, enabled: boolean, revision: number, draftId:
       try {
         const state = await host.load();
         if (cancelled || state.snapshot.revision < revision) return;
-        if (state.snapshot.revision !== revision || state.draft?.id !== draftId) receive(state);
+        if (state.snapshot.revision !== revision || state.draft?.id !== draftId) {
+          watch(0);
+          receive(state);
+        }
       } catch { /* A manual refresh shows any connection error. */ }
       finally { loading = false; }
     };
@@ -27,15 +30,25 @@ export function useSync(host: Host, enabled: boolean, revision: number, draftId:
         if (!cancelled) schedule();
       }, Date.now() < until ? 3200 : 45000);
     }
+    // Closing Rovo changes the Jira iframe width even when focus stays outside it.
+    let resized: number | undefined;
+    function onResize() {
+      if (!until) return;
+      clearTimeout(resized);
+      resized = window.setTimeout(read, 250);
+    }
     schedule();
+    window.addEventListener('resize', onResize);
     window.addEventListener('focus', read);
     document.addEventListener('visibilitychange', read);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      clearTimeout(resized);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('focus', read);
       document.removeEventListener('visibilitychange', read);
     };
   }, [host, enabled, revision, draftId, until]);
-  return () => watch(Date.now() + 150000);
+  return () => watch(Date.now() + 300000);
 }

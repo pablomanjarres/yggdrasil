@@ -7,7 +7,8 @@ import { charts } from '../../src/live/chart';
 import { owner } from '../../src/core/release';
 import type { Row } from '../../src/core';
 import type { Desk } from './useDesk';
-import { openSource } from './host';
+import { hosted, openSource } from './host';
+import { ProductMark } from './ProductMark';
 
 type Props = { d: Desk };
 
@@ -44,6 +45,31 @@ function Brief({ value }: { value: string }) {
   </div>;
 }
 
+function Alternatives({ d }: Props) {
+  const result = d.data?.recovery;
+  if (!result) return null;
+  if (result.scope === 'unavailable') return <p role="status">Couldn’t check alternative work in Jira.</p>;
+  const { candidates, label, partial, scope } = result;
+  const count = candidates.length;
+  const name = scope === 'sprint' ? label : label + ' · Project-wide';
+  return <div className="recovery">
+    <details>
+      <summary>{name} · {count || 'No'} {count === 1 ? 'alternative' : 'alternatives'}{partial && ' · Partial results'}</summary>
+      <small>Same owner or unassigned, with no visible open blockers.</small>
+      {candidates.map(item => <button key={item.key} disabled={d.busy}
+        onClick={() => d.locked ? openSource(item.key) : d.refresh(item.key,'')}>
+        <span><strong>{item.key}</strong> {item.summary}</span>
+        <small>{item.reason}</small>
+      </button>)}
+    </details>
+    {count > 0 && hosted && <button className="small" disabled={d.busy} onClick={() => {
+      d.setQuery('Build me a ' + (scope === 'sprint' ? 'sprint' : 'project') +
+        ' picker. Show up to three unblocked alternatives. When I pick one, draft my standup update.');
+      document.getElementById('request')?.focus();
+    }}><ProductMark product="rovo"/>Build a {scope} picker</button>}
+  </div>;
+}
+
 export function IssueFlow({ d }: Props) {
   const [handoff, toggle] = useState(false);
   const [simulate, setSimulate] = useState(false);
@@ -76,6 +102,7 @@ export function IssueFlow({ d }: Props) {
     <div className="trail-root"><GitBranchIcon weight="duotone"/><strong>{issue.key}</strong>
       <span>{issue.summary}</span><small>{issue.status}</small>
     </div>
+    <Alternatives d={d} key={issue.key}/>
     {isOpen(issue.statusCategory) && !!(blockers.length || downstream.length) && <div className="impact-actions">
       {!!downstream.length && <button className="small" aria-pressed={scenario} onClick={() => setSimulate(!scenario)}>
         {scenario ? 'Back to current links' : 'What if we fix ' + issue.key + '?'}</button>}

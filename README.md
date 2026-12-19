@@ -22,9 +22,19 @@ The next time you correct the result, the agent can propose a revision. “Skip 
 | Redesign the app or create an interactive tool | Ask in chat. Your TSX and CSS changes take effect together in one personal revision. |
 | Connect a service or add permissions | Extend the [MIT-licensed](LICENSE) host and release the change through Forge. |
 
+### Find another ticket while blocked
+
+In Jira, open Yggdrasil and choose **Sprint recovery**. Pick a blocked issue or enter its key. Select **Build a sprint picker** to start a request you can edit.
+
+> Build me a sprint picker. Show up to three unblocked alternatives. When I pick one, draft my standup update.
+
+Rovo writes a new tool for your workspace. Review the source and confirm the change in Jira. Pick another ticket to try it. The draft stays in the tool. Undo removes the personal change.
+
+The tool reads `recovery.candidates` on each issue. Yggdrasil checks up to 50 open tickets in the same project and active sprint, removes work with visible open blockers, and returns up to five suggestions. The same developer’s work comes first, then unassigned work that hasn’t started. Within each group, a ticket that directly blocks the current issue comes first. If there’s no active sprint, the panel labels project-wide results. Check incomplete results in Jira.
+
 ### See what a fix would change
 
-Open Yggdrasil in Jira and pick a suggested issue or enter a key. The suggestions rank recent blockers by how many visible open issues depend on them. Choose **What if we fix…** to see which tickets have another blocker. The simulation leaves Jira unchanged. Missing evidence is marked for verification.
+Open Yggdrasil in Jira, choose **Dependency impact** and pick a suggested issue or enter a key. The suggestions rank recent blockers by how many visible open issues depend on them. Choose **What if we fix…** to see which tickets have another blocker. The simulation leaves Jira unchanged. Missing evidence is marked for verification.
 
 Choose **Draft updates by owner** and send the request to Rovo. Confirm the chart, then select an owner to edit their draft. **Add owner chart** installs the same editable personal tool directly. Neither path sends a message. Draft text lasts only for the current view.
 

@@ -16,6 +16,24 @@ function setup() {
 }
 
 describe('app code actions', () => {
+  it('quotes only bare CSS variables at parser errors before validating the entire edit', async () => {
+    const { actions, store } = setup();
+    const path = 'tools/Choices.tsx';
+    const source = `export default ({active}) => <button title="var(--text)"
+      style={{background: active ? var(--hover) : var(--wash)}}>Choose</button>`;
+    const save = (text: string, baseRevision: number) => actions.writeAppCode({
+      edits: JSON.stringify({[path]:text}), baseRevision,
+    }, principal(A));
+    expect(await save(source, 0)).toMatchObject({changed:true, revision:1});
+    const updated = source.replace('var(--hover) : var(--wash)', "'var(--hover)' : 'var(--wash)'");
+    expect((await store.current(A)).workspace.code?.[path]).toBe(updated);
+    expect(await save(source, 1)).toMatchObject({changed:false});
+    for (const invalid of [source + ' }', source + '; fetch("/")', source.replace('var(--hover)', 'var(--hover, red)')])
+      await expect(save(invalid, 1)).rejects.toEqual(code('invalid-input'));
+    expect((await store.current(A)).revision).toBe(1);
+    expect((await store.current(B)).workspace.code).toBeUndefined();
+  });
+
   it('installs a working owner chart for the principal, preserving personal edits on repeat', async () => {
     const { actions, store } = setup();
     const add = (side: string, baseRevision: number) => actions.buildOwnerChart({ side, baseRevision, accountId: B }, principal(A));
