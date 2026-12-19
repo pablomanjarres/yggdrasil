@@ -66,7 +66,8 @@ export async function compile(text: string): Promise<Program> {
       ctx.runtime.setMaxStackSize(320 * 1024);
       const deadline = Date.now() + 100;
       ctx.runtime.setInterruptHandler(() => Date.now() > deadline);
-      const input = JSON.stringify({ props: { ...props, ...dependencies(props) }, slots, state, event });
+      const recovery = props.recovery ?? {scope:'unavailable', label:'', partial:true, candidates:[]};
+      const input = JSON.stringify({ props: { ...props, recovery, ...dependencies(props) }, slots, state, event });
       const res = ctx.evalCode(script + '(JSON.parse(' + JSON.stringify(input) + '))');
       if (res.error) {
         res.error.dispose();

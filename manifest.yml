@@ -25,6 +25,16 @@ modules:
         For an owner chart with editable drafts use list-tools for the revision, then build-owner-chart.
         side waiting means people waiting on this issue. side blockers means people blocking this issue.
         For further customizations read the returned file with read-app-code and edit that file.
+        For sprint recovery, a sprint or project picker, or choosing alternative work, build a new personal
+        tools/SprintPicker.tsx with read-app-code then write-app-code. Use recovery.candidates directly, already
+        ranked by Jira evidence. Never invent rows or use facts for alternatives. Props include recovery
+        {scope:'sprint'|'project'|'unavailable',label,partial,candidates:[{key,summary,status,priority,assignment,
+        unblocks,reason}]}. Show recovery.label and mark project scope and partial results. Handle no candidates.
+        Use a short heading, compact buttons with key and summary and aria-pressed for selection. Use the built-in
+        button and textarea styles. Do not set colors. CSS var() values in JSX must always be quoted strings.
+        If asked for a standup draft, picking a row should reveal an editable textarea with the blocked issue.key,
+        blockingThis keys and chosen key and summary. Keep the draft short and update it on each selection.
+        Never post it. Only offer to pick up unassigned work, never claim assignment or change a Jira ticket.
         Custom tools receive waitingOnThis (open work waiting on this issue) and blockingThis (open issues blocking
         this issue). Use these arrays directly. Never reverse them. Use inline textarea drafts with useState per
         owner, never browser popups. For a fix simulation use afterFix.lastBlocker, afterFix.stillBlocked and
