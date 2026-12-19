@@ -45,6 +45,15 @@ export const allSearch = [
   searchIssue('11', 'PAY-11', null, 'new'),
 ];
 
+/** The search entry for PAY-10, the open issue PAY-42 blocks, with its own links. */
+export const downstream = (issuelinks: unknown, category = 'new') => {
+  const base = searchIssue('10', 'PAY-10', null, category);
+  return { ...base, fields: { ...base.fields, issuelinks } };
+};
+export const rootEdge = { type: blocks, inwardIssue: linked('42', 'PAY-42', 'Checkout ready', 'new') };
+export const searchWith = (pay10: unknown) =>
+  reply(200, { issues: allSearch.map((issue) => (issue.key === 'PAY-10' ? pay10 : issue)) });
+
 interface Site {
   root?: JiraResponse;
   types?: JiraResponse;
