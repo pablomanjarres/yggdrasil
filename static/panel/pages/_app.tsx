@@ -1,4 +1,5 @@
 import type { AppProps } from 'next/app';
+import { IconContext } from '@phosphor-icons/react';
 import Head from 'next/head';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
@@ -11,6 +12,7 @@ import '../styles/panels.css';
 import '../styles/narrow.css';
 import '../styles/bench.css';
 import '../styles/widgets.css';
+import '../styles/project.css';
 import icon from '../../../brand/app-icon.png';
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -20,6 +22,8 @@ export default function App({ Component, pageProps }: AppProps) {
       <link rel="icon" href={icon.src} />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
     </Head>
-    <Component {...pageProps} />
+    <IconContext.Provider value={{ size: 18, className: 'glyph', weight: 'regular', 'aria-hidden': true }}>
+      <Component {...pageProps} />
+    </IconContext.Provider>
   </>;
 }
