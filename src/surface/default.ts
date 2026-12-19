@@ -1,7 +1,7 @@
 // Workspace.jsx is the starting program for a new personal workspace.
-export const defaultSource = `<Workspace title="What can I help you ship?" side="left" width="regular">
-  <Prompt label="Build a release desk" text="Build my workspace with a blocker owners tool on the left, a floating count of unassigned handoffs and the release check. Keep the issue links." />
-  <Prompt label="Write a handoff" text="Build a handoff canvas with a handoff note and a checklist. Include a tool for unassigned downstream issues." />
+export const defaultSource = `<Workspace title="Release review" side="left" width="regular">
+  <Prompt label="Build a follow-up tool" text="Build me an interactive floating tool called Follow-ups. List each open blocker and its owner for the current issue. Let me check off who I contacted and show a live count of who is left. Use the linked Jira data. Only change my app." />
+  <Prompt label="Track missing owners" text="Build a floating count of unassigned open blockers, with a list of their keys and summaries in a canvas. Keep the release check and linked issues." />
   <Release />
   <Links />
 </Workspace>`;
