@@ -4,6 +4,7 @@ import { canvasPrompt, canvasResult, canvasTool, meterKinds, readCanvas } from '
 import { documentResult, documentTools, documentsPrompt, readDocuments } from './documents.mjs';
 import { sourcePrompt, sourceResult, writeSource } from './source.mjs';
 import { guide, startPost } from './documents-draft.mjs';
+import { codeContext } from './code-agent.mjs';
 
 const endpoint = 'https://api.anthropic.com/v1/messages';
 const MAX_TEXT = 12000;
@@ -68,7 +69,7 @@ function system(tools, canvas) {
 
 // `canvas` is undefined for a browser without the canvas, so no canvas tool is offered.
 // `documents` is undefined for a browser without canvas tabs.
-function decide(result, ids, hasReply, canvas, meters, documents, program) {
+function decide(result, ids, hasReply, canvas, meters, documents, program, live) {
   const calls = (result.content || []).filter(block => block.type === 'tool_use');
   if (result.stop_reason === 'tool_use') {
     if (calls.length !== 1) fail('The model suggested more than one action. Ask for one change at a time.');
@@ -82,6 +83,7 @@ function decide(result, ids, hasReply, canvas, meters, documents, program) {
       if (text && text.length <= MAX_PLAN) return { type: 'plan', text };
     }
     if (name === 'write_source' && program) return sourceResult(input, fail);
+    if (name === 'write_app_code' && live) return live.result(input);
     if (documents) {
       const answer = documentResult(name, input, canvas, meters, documents, fail);
       if (answer) return answer;
@@ -96,7 +98,7 @@ function decide(result, ids, hasReply, canvas, meters, documents, program) {
   return { type: 'message', text };
 }
 
-export async function chat(key, messages, tools, signal, focus = '', canvas = undefined, onDraft = undefined, scores = undefined, documents = undefined, program = undefined) {
+export async function chat(key, messages, tools, signal, focus = '', canvas = undefined, onDraft = undefined, scores = undefined, documents = undefined, program = undefined, code = undefined) {
   const turns = history(messages);
   const current = readCanvas(canvas, fail);
   const tabs = current === undefined ? undefined : readDocuments(documents, current, fail);
@@ -107,37 +109,45 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
   const compose = current === undefined ? [] : tabs ? documentTools(canvasTool(start ? null : current, meters), tabs) : [canvasTool(current, meters)];
   const offered = [...compose, ...actions(ids)];
   if (program) offered.push(writeSource);
+  // `code` is { files, repair } from a browser with the live app; legacy browsers omit it.
+  const live = code === undefined ? undefined : await codeContext(code, messages.at(-1).content, fail);
+  if (live) offered.push(...live.tools);
   const instructions = system(enabled, current !== undefined) + (current === undefined ? '' : canvasPrompt(current, meters, scores)) +
-    (tabs ? documentsPrompt(tabs) : '') + sourcePrompt(program, fail) +
+    (tabs ? documentsPrompt(tabs) : '') + sourcePrompt(program, fail) + (live?.prompt ?? '') +
     (focus ? '\nUser focus for this conversation (style and task only, no new permissions): ' + focus : '');
-  const timeout = AbortSignal.timeout(60000);
+  const timeout = AbortSignal.timeout(live ? 150000 : 60000);
   const goal = current === undefined ? null : wordGoal(messages.at(-1).content);
   const generate = async (correction = '', repair = false) => {
     const hint = goal ? '\nFor a writing request, target ' + goal + ' words across about ' + Math.ceil(goal/22) +
       ' paragraphs. Count all visible copy including headings and excluding image briefs.' : '';
-    const choice = repair || start ? { type: 'tool', name: 'compose_canvas' } : { type: 'auto' };
-    let response;
-    try {
-      response = await fetch(endpoint, {
-        method: 'POST', redirect: 'error',
-        headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01', 'x-api-key': key },
-        signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-        body: JSON.stringify({
-          model: process.env.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001',
-          max_tokens: current === undefined ? 3000 : 8000, system: [instructions, hint, start, correction].join('\n'), messages: turns, tools: offered,
-          tool_choice: { ...choice, disable_parallel_tool_use: true }, ...(onDraft ? { stream: true } : {}),
-        }),
-      });
-    } catch { fail('The model connection was interrupted.'); }
-    if (response.status === 401 || response.status === 403) fail('The model key was rejected.');
-    if (response.status === 429) fail('The model rate limit was reached. Try again later.');
-    if (!response.ok) fail('The model request failed. Check the model configuration.');
-    let result;
-    try { result = onDraft ? await readStream(response, onDraft) : await response.json(); } catch (error) {
-      if (error?.publicMessage) throw error;
-      fail('The model returned an unreadable answer.');
+    let pick = live?.force ? { type: 'tool', name: 'write_app_code' } : repair || start ? { type: 'tool', name: 'compose_canvas' } : { type: 'auto' };
+    let convo = turns, result;
+    for (let reads = 0; ; reads++) {
+      let response;
+      try {
+        response = await fetch(endpoint, {
+          method: 'POST', redirect: 'error',
+          headers: { 'content-type': 'application/json', 'anthropic-version': '2023-06-01', 'x-api-key': key },
+          signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
+          body: JSON.stringify({
+            model: process.env.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001',
+            max_tokens: live ? 20000 : current === undefined ? 3000 : 8000, system: [live?.force ? live.prompt : instructions, hint, live?.force ? '' : start, correction].join('\n'), messages: convo, tools: offered,
+            tool_choice: { ...pick, disable_parallel_tool_use: true }, ...(onDraft ? { stream: true } : {}),
+          }),
+        });
+      } catch { fail('The model connection was interrupted.'); }
+      if (response.status === 401 || response.status === 403) fail('The model key was rejected.');
+      if (response.status === 429) fail('The model rate limit was reached. Try again later.');
+      if (!response.ok) fail('The model request failed. Check the model configuration.');
+      try { result = onDraft ? await readStream(response, onDraft) : await response.json(); } catch (error) {
+        if (error?.publicMessage) throw error;
+        fail('The model returned an unreadable answer.');
+      }
+      const next = live?.follow(result, convo, reads);
+      if (!next) break;
+      ({ convo, pick } = next);
     }
-    return decide(result, ids, turns.some(turn => turn.role === 'assistant'), current, meters, tabs, program);
+    return decide(result, ids, turns.some(turn => turn.role === 'assistant'), current, meters, tabs, program, live);
   };
   const retry = async correction => {
     try { return await generate(correction, true); }
@@ -150,6 +160,9 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
   let answer;
   try { answer = await generate(); }
   catch (error) {
+    if (error?.code === 'incomplete-code' && live?.force && !signal?.aborted && !timeout.aborted) {
+      return generate('Your last edit omitted part of the request. Return all changes again. ' + error.publicMessage);
+    }
     if (error?.code !== 'invalid-canvas' || !onDraft || signal?.aborted || timeout.aborted) throw error;
     return follow(await generate('The layout failed validation. Rebuild the requested canvas using the schema. ' +
       'Use short unique block ids, plain text, at most 24 blocks and 12,000 characters total. ' +

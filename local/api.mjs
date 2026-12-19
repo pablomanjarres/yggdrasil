@@ -79,7 +79,8 @@ export async function api(path, body, signal, onDraft) {
       const focus = body.focus ?? '';
       if (typeof focus !== 'string' || focus.length > 600) reject('Check your mode instructions.');
       return await chat(key, history(body.messages), list(body.tools).filter(t => t.enabled), signal, focus,
-        body.canvas, onDraft, body.scores, body.documents, body.program);
+        body.canvas, onDraft, body.scores, body.documents, body.program,
+        body.code === undefined && body.repair === undefined ? undefined : { files: body.code ?? {}, repair: body.repair ?? '' });
     }
     if (path === '/api/plan') {
       if (!key) reject('Connect the model before requesting changes.');
