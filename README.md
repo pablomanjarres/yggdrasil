@@ -61,7 +61,7 @@ Ask “Write a LinkedIn post about the double refund bug. Leave a spot for a scr
 - Open the canvas from the composer to start by hand. Add paragraphs, headings, quotes, images or checklist items. Use the grip beside a block to move or remove it. **Canvas layout** changes the width, side and meters.
 - Drop in a local image. **Preview** hides the editing controls. **Copy text** leaves out the image and brief. Nothing is posted. Undo restores recent edits. Hiding the canvas keeps it in this chat. New chat, a profile switch or reload clears it.
 - When connected, **Pangram on drafts** lets the agent scan generated copy with an enabled automatic Pangram plugin. Turn it off before sending to keep scans manual. **Scan my edits** also sends your changes after a pause. Each scan may use credits. A score applies only to matching text. Fewer than 50 words will not run a scan.
-- A specific word target can trigger one additional model request to improve the count. The counter measures the result. Exact length can vary.
+- An invalid generated layout or a specific word target can trigger one additional model request to correct the draft. The counter measures the result. Exact length can vary.
 
 ### Connect local providers
 
