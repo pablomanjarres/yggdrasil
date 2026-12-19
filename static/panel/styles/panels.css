@@ -1,0 +1,33 @@
+dialog { margin: auto; background: var(--panel); color: var(--ink); border-radius: 17px; max-height: 92dvh;
+  width: min(570px, 94vw); max-width: none; box-shadow: 0 20px 100px #05191133; overflow: auto; }
+dialog::backdrop { background: rgb(10 24 19 / 34%); }
+dialog.drawer { margin: 0 0 0 auto; border-radius: 0; width: min(470px, 100vw); max-height: none; min-height: 100dvh; }
+.panel { padding: 20px 26px 24px; overflow-wrap: anywhere; min-height: inherit; }
+.panel .section-heading { border-bottom: 1px solid var(--border); padding-bottom: 13px; margin-bottom: 20px; }
+.panel h2 { font-size: 19px; }
+.panel h3 { font-size: 17px; margin: 18px 0 6px; letter-spacing: -.02em; }
+.panel .privacy, .panel .privacy svg { color: var(--brand); font-weight: 500; }
+.panel .preview { padding: 1px 0 14px; }
+.preview .match { font-size: 14px; }
+.preview .match .person { flex: 1; }
+.panel p[role=alert] { color: #b74e39; }
+.panel legend, .panel label { font-weight: 500; font-size: 14px; }
+.panel label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 7px; }
+input[type=checkbox] { accent-color: var(--brand); width: 15px; height: 15px; }
+.panel input:not([type=checkbox]), .panel textarea {
+  padding: 9px 11px; font-weight: 400; display: block; width: 100%; margin: 7px 0 18px;
+  border: 1px solid var(--edge); border-radius: 7px; background: var(--paper);
+}
+.panel textarea { min-height: 250px; font: 13px/1.5 ui-monospace, monospace; }
+.panel fieldset { margin: 17px 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+.choices button, footer button:not(.primary) { padding: 7px 11px; border-radius: 7px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; }
+.choices button[aria-pressed=true] { color: var(--brand); background: var(--wash); border-color: var(--brand); }
+.choices svg { width: 13px; height: 13px; }
+.option { display: flex; align-items: center; width: 100%; padding: 12px 6px; text-align: left; }
+.option strong { color: var(--muted); font-size: 13px; min-width: 53px; font-weight: 500; }
+.option svg { margin-left: auto; color: var(--brand); }
+footer { display: flex; align-items: center; justify-content: end; gap: 9px; border-top: 1px solid var(--border); padding-top: 18px;
+  margin-top: 23px; flex-wrap: wrap; }
+.panel .notice { position: static; width: 100%; max-width: none; transform: none; margin-top: 14px; }
+.panel .text-link { margin: 10px 0; }

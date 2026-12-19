@@ -1,0 +1,14 @@
+import Resolver, { type Request } from '@forge/resolver';
+import { createHandlers, type Handlers } from './handlers';
+import { forgeServices } from './services';
+
+const handlers = createHandlers(forgeServices);
+const resolver = new Resolver();
+const names: (keyof Handlers)[] = ['load', 'read', 'preview', 'apply', 'discard', 'undo'];
+
+for (const name of names) {
+  resolver.define(name, ({ payload, context }: Request<unknown>) => handlers[name](payload, context));
+}
+
+/** Resolver entry point for the issue sidebar and the global page. */
+export const handler = resolver.getDefinitions();
