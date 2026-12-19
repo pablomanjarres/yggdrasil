@@ -13,6 +13,9 @@ import '../styles/narrow.css';
 import '../styles/bench.css';
 import '../styles/widgets.css';
 import '../styles/project.css';
+import '../styles/studio.css';
+import '../styles/picture.css';
+import '../styles/meters.css';
 import icon from '../../../brand/app-icon.png';
 
 export default function App({ Component, pageProps }: AppProps) {
