@@ -1,3 +1,4 @@
+import { parse } from '@babel/parser';
 import { readCode } from '../live/files';
 import { ownerChart } from '../live/chart';
 import { isRecord, principalAccount, RequestError, requireRevision } from '../resolvers/context';
@@ -38,6 +39,25 @@ function optionalPath(payload: unknown): string | undefined {
   return path;
 }
 
+// CSS variables in JSX styles must be strings. Only quote the exact token the parser
+// rejected, leaving valid expressions, text and comments alone. Normal validation follows.
+function quoteStyleTokens(source: string) {
+  let text = source;
+  for (let i = 0; i < 8 && /[?:]\s*var\(--/.test(text); i++) {
+    try {
+      parse(text, { sourceType:'module', plugins:['typescript','jsx'] });
+      break;
+    } catch (error) {
+      if (!(error instanceof SyntaxError) || !('pos' in error) || typeof error.pos !== 'number') break;
+      const pos = error.pos;
+      const token = /^var\(--[\w-]+\)(?=\s*[:,}])/.exec(text.slice(pos))?.[0];
+      if (!token || !/[?:]\s*$/.test(text.slice(0,pos))) break;
+      text = text.slice(0,pos) + "'" + token + "'" + text.slice(pos + token.length);
+    }
+  }
+  return text;
+}
+
 /** Edits arrive as a JSON object of file name to complete contents, or null to reset that file. */
 function writeInputs(payload: unknown): { edits: unknown; baseRevision: number } {
   if (!isRecord(payload)) throw new RequestError('invalid-input', 'payload must be an object');
@@ -54,7 +74,9 @@ function writeInputs(payload: unknown): { edits: unknown; baseRevision: number }
   if (!isRecord(edits) || Object.keys(edits).length === 0) {
     throw new RequestError('invalid-input', `edits must name at least one file. ${GUIDANCE}`);
   }
-  return { edits, baseRevision };
+  const normalized = Object.entries(edits).map(([file, source]) =>
+    [file, file.endsWith('.tsx') && typeof source === 'string' && source.length <= 20000 ? quoteStyleTokens(source) : source]);
+  return { edits: Object.fromEntries(normalized), baseRevision };
 }
 
 /**
