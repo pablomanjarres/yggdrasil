@@ -1,0 +1,38 @@
+{
+  "name": "yggdrasil",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "next dev static/panel --webpack --hostname 127.0.0.1 --port 3147",
+    "build": "next build static/panel --webpack",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:forge": "NEXT_PUBLIC_FORGE=1 next build static/panel --webpack && node scripts/forge-assets.mjs"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.1.1",
+    "@fontsource/ibm-plex-sans": "^5.2.0",
+    "@fontsource/ibm-plex-serif": "^5.3.1",
+    "@forge/api": "8.6.1",
+    "@forge/bridge": "7.5.1",
+    "@forge/kvs": "2.1.5",
+    "@forge/resolver": "2.0.2",
+    "lucide-react": "^1.16.0",
+    "next": "16.3.8",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "ajv": "^8.20.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^4.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.6"
+  }
+}
