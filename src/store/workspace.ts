@@ -1,0 +1,94 @@
+import { validatePlugin, type Plugin } from '../core';
+import type { Accent, Density, Workspace } from './types';
+
+export const MAX_PLUGINS = 20;
+const DENSITIES: readonly Density[] = ['compact', 'comfortable'];
+const ACCENTS: readonly Accent[] = ['pine', 'blue', 'plum'];
+const WORKSPACE_KEYS = ['plugins', 'disabled', 'hidden', 'order', 'density', 'accent'];
+
+export function defaultWorkspace(): Workspace {
+  return { plugins: [], disabled: [], hidden: [], order: [], density: 'comfortable', accent: 'pine' };
+}
+
+export type WorkspaceResult = { ok: true; workspace: Workspace } | { ok: false; errors: string[] };
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function idList(name: string, value: unknown, installed: Set<string>, errors: string[]): string[] {
+  if (!Array.isArray(value)) {
+    errors.push(`${name} must be an array`);
+    return [];
+  }
+  const seen = new Set<string>();
+  for (const id of value) {
+    if (typeof id !== 'string' || !installed.has(id)) errors.push(`${name} names an unknown plugin`);
+    else if (seen.has(id)) errors.push(`${name} repeats ${id}`);
+    else seen.add(id);
+  }
+  return [...seen];
+}
+
+/**
+ * Validates untrusted workspace input and rebuilds it from allowed fields only,
+ * so nothing beyond the plugin definitions and layout settings is ever stored.
+ */
+export function validateWorkspace(input: unknown): WorkspaceResult {
+  if (!isRecord(input)) return { ok: false, errors: ['workspace must be an object'] };
+  const errors: string[] = [];
+  for (const key of Object.keys(input)) {
+    if (!WORKSPACE_KEYS.includes(key)) errors.push(`unexpected property ${key}`);
+  }
+
+  const plugins: Plugin[] = [];
+  const installed = new Set<string>();
+  if (!Array.isArray(input.plugins)) errors.push('plugins must be an array');
+  else if (input.plugins.length > MAX_PLUGINS) errors.push(`at most ${MAX_PLUGINS} plugins`);
+  else {
+    input.plugins.forEach((candidate: unknown, index: number) => {
+      const result = validatePlugin(candidate);
+      if (!result.ok) errors.push(...result.errors.map((error) => `plugins[${index}]: ${error}`));
+      else if (installed.has(result.plugin.id)) errors.push(`duplicate plugin id ${result.plugin.id}`);
+      else {
+        installed.add(result.plugin.id);
+        plugins.push({ ...result.plugin, fields: [...result.plugin.fields] });
+      }
+    });
+  }
+
+  const disabled = idList('disabled', input.disabled, installed, errors);
+  const hidden = idList('hidden', input.hidden, installed, errors);
+  const order = idList('order', input.order, installed, errors);
+  const density = DENSITIES.find((value) => value === input.density);
+  const accent = ACCENTS.find((value) => value === input.accent);
+  if (!density) errors.push('density must be compact or comfortable');
+  if (!accent) errors.push('accent must be pine, blue or plum');
+
+  if (errors.length || !density || !accent) return { ok: false, errors };
+  return { ok: true, workspace: { plugins, disabled, hidden, order, density, accent } };
+}
+
+/** Plugins in display order: listed order first, then the rest as installed. */
+function ordered(workspace: Workspace): Plugin[] {
+  const rank = new Map(workspace.order.map((id, index) => [id, index]));
+  const position = (plugin: Plugin, index: number) => rank.get(plugin.id) ?? workspace.order.length + index;
+  return workspace.plugins
+    .map((plugin, index) => ({ plugin, at: position(plugin, index) }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ plugin }) => plugin);
+}
+
+/** Cards shown in the panel. Hiding changes layout only. */
+export function visiblePlugins(workspace: Workspace): Plugin[] {
+  return ordered(workspace).filter((plugin) => !workspace.hidden.includes(plugin.id));
+}
+
+/** Tools the agent may discover and run. Disabling blocks execution. */
+export function enabledPlugins(workspace: Workspace): Plugin[] {
+  return ordered(workspace).filter((plugin) => !workspace.disabled.includes(plugin.id));
+}
+
+export function runnablePlugin(workspace: Workspace, id: string): Plugin | null {
+  return enabledPlugins(workspace).find((plugin) => plugin.id === id) ?? null;
+}
