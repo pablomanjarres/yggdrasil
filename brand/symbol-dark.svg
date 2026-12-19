@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Yggdrasil">
+<g fill="#C0F575">
+    <path d="M29 5H35V61H29Z"/>
+    <circle cx="32" cy="5" r="5"/><circle cx="32" cy="61" r="3"/>
+    <path fill="none" stroke="#C0F575" stroke-width="6" stroke-linecap="round"
+    d="M32 34C32 21 16 29 16 12M32 49C32 32 5 47 5 27M32 47C32 58 16 52 16 61"/>
+    <circle cx="16" cy="12" r="5"/><circle cx="5" cy="27" r="5"/><g transform="translate(64 0) scale(-1 1)"><path fill="none" stroke="#C0F575" stroke-width="6" stroke-linecap="round"
+    d="M32 34C32 21 16 29 16 12M32 49C32 32 5 47 5 27M32 47C32 58 16 52 16 61"/>
+    <circle cx="16" cy="12" r="5"/><circle cx="5" cy="27" r="5"/></g>
+  </g>
+</svg>
