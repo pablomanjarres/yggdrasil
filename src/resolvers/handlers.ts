@@ -18,6 +18,7 @@ export type Handlers = {
   preview(payload: unknown, context: unknown): Promise<Draft>;
   apply(payload: unknown, context: unknown): Promise<Snapshot>;
   discard(payload: unknown, context: unknown): Promise<void>;
+  saveSource(payload: unknown, context: unknown): Promise<Snapshot>;
   undo(payload: unknown, context: unknown): Promise<Snapshot>;
 };
 
@@ -57,6 +58,14 @@ export function createHandlers({ store, read }: Services): Handlers {
     async discard(payload, context) {
       const account = resolverAccount(context);
       await store.discard(account, requireString(payloadOf(payload, ['draftId']), 'draftId'));
+    },
+
+    async saveSource(payload, context) {
+      const account = resolverAccount(context);
+      const input = payloadOf(payload, ['source','baseRevision']);
+      const { workspace } = await store.current(account);
+      const source = requireString(input, 'source', 12000);
+      return store.commit(account, { ...workspace, source }, requireRevision(input, 'baseRevision'));
     },
 
     async undo(payload, context) {
