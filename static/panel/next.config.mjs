@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 export default {
   output: 'export',
+  distDir: process.env.NEXT_PUBLIC_FORGE === '1' ? 'forge-dist' : '.next',
   experimental: { externalDir: true },
   devIndicators: false,
   images: { unoptimized: true },

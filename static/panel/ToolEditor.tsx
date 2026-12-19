@@ -4,16 +4,9 @@ import { evaluate, validatePlugin, type Plugin, type PluginField } from '../../s
 import type { Workspace } from '../../src/store';
 import { changedRule, describe, orderOf, saveRule, starters, toggle } from './rules';
 import { Matches } from './Results';
+import { Options } from './Options';
+import { ToolDiff } from './bench/Configure';
 import type { Desk } from './useDesk';
-
-export function Options<T extends string>({ label, value, choices, select }: {
-  label: string; value: T; choices: Record<T, string>; select: (value: T) => void;
-}) {
-  return <fieldset><legend>{label}</legend>
-    <div className="choices">{(Object.keys(choices) as T[]).map(k =>
-      <button type="button" key={k} aria-pressed={value === k} onClick={() => select(k)}>{choices[k]}</button>)}</div>
-  </fieldset>;
-}
 
 export function ToolEditor({ d }: { d: Desk }) {
   const [plugin, set] = useState<Plugin>(() => d.editing ?? { ...starters[0], name: '', id: '' });
@@ -80,12 +73,14 @@ function changes(before: Workspace, next: Workspace) {
 }
 
 export function Preview({ d }: { d: Desk }) {
-  if (!d.draft || !d.data) return null;
-  const next = d.draft.workspace, facts = d.data.facts;
+  if (!d.draft) return null;
+  const next = d.draft.workspace, facts = d.data?.facts ?? [];
+  const workflow = JSON.stringify(next.tools) !== JSON.stringify(d.workspace.tools);
   const changed = next.plugins.filter(p => changedRule(d.workspace, { ...next, plugins: [p] }));
   const expired = d.revision !== d.draft.baseRevision || d.draft.expiresAt <= Date.now();
   return <>
-    <p className="privacy"><LockKeyhole/>Only you · {d.key} · v{d.draft.baseRevision} → v{d.draft.baseRevision + 1}</p>
+    <p className="privacy"><LockKeyhole/>Only you · {!workflow && d.key + ' · '}v{d.draft.baseRevision} → v{d.draft.baseRevision + 1}</p>
+    {workflow && <ToolDiff d={d}/>}
     {changes(d.workspace, next).map(line => <p key={line}>{line}</p>)}
     <div data-density={next.density} data-color={next.accent}>
       {changed.map(p => {
@@ -105,7 +100,7 @@ export function Preview({ d }: { d: Desk }) {
         </section>;
       })}
     </div>
-    <p>Reads this issue and linked issue keys, links, summaries, statuses and assignees. No Jira edits.</p>
+    {!workflow && <p>Reads this issue and linked issue keys, links, summaries, statuses and assignees. No Jira edits.</p>}
     {expired && <p role="alert">Draft is stale. Discard and preview again.</p>}
     <footer>
       <button onClick={d.discard}>Discard</button>

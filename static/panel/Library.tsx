@@ -3,7 +3,10 @@ import { ArrowUp, Box, Check, Copy, Eye, EyeOff, Pencil, Play, Plus, Share2 } fr
 import { parsePlugin } from '../../src/core';
 import { defaultWorkspace, enabledPlugins } from '../../src/store';
 import { copyForInstall, describe, orderOf, share, toggle } from './rules';
-import { Options } from './ToolEditor';
+import { Options } from './Options';
+import { parseTool } from '../../src/core/tools';
+import { deck, describeTool, duplicate } from './bench/engine';
+import { hosted } from './host';
 import type { Desk } from './useDesk';
 
 export function Library({ d }: { d: Desk }) {
@@ -71,6 +74,14 @@ export function Share({ d }: { d: Desk }) {
 export function Import({ d }: { d: Desk }) {
   const [text, set] = useState('');
   const result = parsePlugin(text);
+  const personal = parseTool(text);
+  const tool = !hosted && personal.ok ? duplicate(personal.tool, deck(d.workspace)) : null;
+  if (tool) return <>
+    <textarea aria-label="Plugin JSON" value={text} onChange={e => set(e.target.value)}/>
+    <h3>{tool.name}</h3><p>{describeTool(tool)}</p>
+    <p>Check the instructions before enabling an imported tool. This creates an independent copy.</p>
+    <footer><button className="primary" onClick={() => d.configure({ ...tool, enabled: false })}>Review tool</button></footer>
+  </>;
   const copy = result.ok ? copyForInstall(result.plugin, d.workspace.plugins) : undefined;
   return <>
     <p>Paste a plugin definition. Changes to your copy stay yours.</p>

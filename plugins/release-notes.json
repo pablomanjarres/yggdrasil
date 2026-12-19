@@ -1,0 +1,15 @@
+{
+  "id": "release-notes",
+  "name": "Release notes",
+  "enabled": true,
+  "kind": "skill",
+  "instruction": "Turn this change into three short changelog bullets for developers. Preserve issue keys and describe only changes supported by the input.",
+  "ui": {
+    "icon": "branch",
+    "color": "plum",
+    "widget": "wide",
+    "shortcut": true,
+    "position": 1,
+    "standalone": true
+  }
+}

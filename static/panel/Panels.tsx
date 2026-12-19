@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, X } from 'lucide-react';
 import { hosted, openSource } from './host';
+import { Customize } from './bench/Customize';
 import { Notice } from './Shell';
+import { Configure, Picker } from './bench/Configure';
 import { Import, Settings, Share } from './Library';
 import { Preview, ToolEditor } from './ToolEditor';
 import { tickets } from './sample';
@@ -32,6 +34,15 @@ function Detail({ d }: { d: Desk }) {
 }
 
 function Guide({ d }: { d: Desk }) {
+  if (d.page === 'bench') return <>
+    <h3>Start in chat</h3>
+    <p>Ask a question, paste a draft or pick a plugin next to the composer. Enter sends. Shift + Enter starts a new line. A new chat clears this conversation.</p>
+    <h3>Keep tools close</h3>
+    <p>Drag the Tools panel by its handle. Play runs on the text in the composer or your last reply. Pangram needs at least 50 words. Workflow passes a draft through the enabled steps in order.</p>
+    <h3>Change your harness</h3>
+    <p>Ask for a skill, icon or widget. Review the proposal and choose Apply to me. Customize changes widget placement. Undo restores your previous setup.</p>
+    <footer><button className="primary" onClick={() => d.setPanel('layout')}>Customize</button></footer>
+  </>;
   return <>
     <p>{hosted ? 'Open Rovo to draft a tool. Refresh here to review it.' :
       'This local workspace uses sample issues and fixed shortcuts. Rovo is available only in Jira.'}</p>
@@ -66,9 +77,9 @@ export function Panels({ d }: { d: Desk }) {
   if (!d.panel) return null;
   const labels = { edit: d.editing ? 'Edit tool' : 'Make a tool', settings: 'Settings', preview: 'Preview',
     share: 'Share a copy', import: 'Import plugin', help: 'Quick guide', issue: 'Choose issue',
-    detail: d.detail?.key, profile: 'Sample profiles' };
+    detail: d.detail?.key, profile: 'Local profiles', layout: 'Customize widgets', picker: 'Add a plugin', configure: 'Edit plugin' };
   const Body = { edit: ToolEditor, settings: Settings, preview: Preview, share: Share, import: Import,
-    help: Guide, issue: IssuePicker, detail: Detail, profile: Profiles }[d.panel];
+    help: Guide, issue: IssuePicker, detail: Detail, profile: Profiles, layout: Customize, picker: Picker, configure: Configure }[d.panel];
   const close = () => { if (!d.busy) d.setPanel(null); };
   return <dialog ref={ref} aria-labelledby="dialog-title" className={['preview','detail'].includes(d.panel) ? 'drawer' : ''}
     onCancel={e => { e.preventDefault(); close(); }}

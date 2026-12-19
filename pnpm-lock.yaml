@@ -32,6 +32,9 @@ importers:
       lucide-react:
         specifier: ^1.16.0
         version: 1.94.0(@types/react@19.3.4)(react@19.2.7)
+      markdown-to-jsx:
+        specifier: ^7.7.17
+        version: 7.7.17(react@19.2.7)
       next:
         specifier: 16.3.8
         version: 16.3.8(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -1043,6 +1046,15 @@ packages:
   markdown-it@14.3.4:
     resolution: {integrity: sha512-vUEFS8bf/dNIJm63whqq0fMbyOBtNkzyaph7AGs3TD5Mv7NHxWNw6FnG7lpHozWUVlG4gHKnZSI9ldUPDaDPHw==}
     hasBin: true
+
+  markdown-to-jsx@7.7.17:
+    resolution: {integrity: sha512-7mG/1feQ0TX5I7YyMZVDgCC/y2I3CiEhIRQIhyov9nGBP5eoVrOXXHuL5ZP8GRfxVZKRiXWJgwXkb9It+nQZfQ==}
+    engines: {node: '>= 10'}
+    peerDependencies:
+      react: '>= 0.14.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   mdurl@2.1.0:
     resolution: {integrity: sha512-1+HBaOx0zi/dQWht8rNv9MYf9qqpqL/kxI0hXImU6Y547zM6Sni8BQibt7ifgMcYtQg41ao3Ivd6cnSM86inpg==}
@@ -2278,6 +2290,10 @@ snapshots:
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 2.1.0
+
+  markdown-to-jsx@7.7.17(react@19.2.7):
+    optionalDependencies:
+      react: 19.2.7
 
   mdurl@2.1.0: {}
 

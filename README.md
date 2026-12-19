@@ -25,9 +25,9 @@ The shared app ships once per release. Personal changes are data, so nobody need
 
 ## Start here
 
-Yggdrasil is an open-source agent harness for [Codegeist 2026](https://codegeist2026.devpost.com/) in **Apps for Software Teams**. The first workflow is Jira dependency triage. The same harness should eventually support a writer's score checker, a developer's review tools or a floating desktop assistant.
+Yggdrasil is an open-source agent harness for [Codegeist 2026](https://codegeist2026.devpost.com/) in **Apps for Software Teams**. The local workbench runs personal plugins. The Forge app focuses on Jira dependency triage.
 
-### Run the dashboard
+### Start a conversation
 
 Use Node.js 24 and pnpm 10.28.0.
 
@@ -36,17 +36,43 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the workspace](http://127.0.0.1:3147). Local mode uses six sample issues and fixed text shortcuts. Pick **Blocker owners** on PAY-42, check PAY-7 and PAY-8, then choose **Apply to me**. Select **Refine** and **Unassigned** to see PAY-7 drop out. Try **Undo**, or switch sample profiles to see a separate workspace. Both sample profiles use browser storage.
+Open [Yggdrasil](http://127.0.0.1:3147). For a local production build, run `pnpm build` followed by `pnpm start`. The server listens on the loopback address only.
 
-Use **My tools** to share a plugin definition and **Import plugin** to preview a copy. A copy holds the rule alone. Issue results and personal settings stay out of it.
+Choose **General**, **Code review** or **Writing** in the composer. A mode changes Claude’s instructions and the available tools while keeping the conversation. Use **New mode** to save your own instructions and plugin selection. The tool panel floats above the conversation. Drag its handle to move it or double-click to reset. On small screens, open **Tools** first.
+
+1. **Load example** and run **Text length** by itself. Run it twice to see a suggestion to pin the plugin. The suggestion uses the last two runs in this tab.
+2. Open the plugin’s **Interface** tab to pick an icon, color, widget size and sidebar shortcut. Select **Customize** to move or hide widgets independently of execution order.
+3. Use **Add plugin** to make a new skill. With Claude connected, try “Add a wide release notes widget with a branch icon. Pin it and run it only when I click it.” Preview the change and choose **Apply to me**. Use **Undo change** to restore the prior revision.
+4. The **+** menu lets you select a plugin or **Run workflow**. A workflow passes a draft through each enabled step in order. A skill or reply replaces the working text. Counters and scans measure it. Manual-only plugins run on demand. The LinkedIn plugin drafts a reply to pasted text. Nothing is posted.
+
+### Connect local providers
+
+Set the variables you need in an ignored `.env.local` at the repository root and restart the server. Keep credentials out of plugin instructions and exports.
+
+| Variable | Purpose |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Generate drafts, run skills and propose workflow or interface changes. |
+| `ANTHROPIC_MODEL` | Optionally select a Claude model. The default is `claude-haiku-4-5-20251001`. |
+| `PANGRAM_API_KEY` | Scan text through the Pangram REST API. The workbench skips scans under 50 words. |
+| `PANGRAM_RUNNER` | Optional absolute path to a trusted local Node adapter when no Pangram key is set. It reads text from stdin and returns JSON with `status` set to `checked` and the fields `fraction_human`, `fraction_ai_assisted` and `fraction_ai`. |
+
+Chat sends the current message, mode instructions, available tool names and recent exchanges to Claude. That context includes generated drafts. Running a plugin on pasted text does not add its raw input to later chat requests. New chat and reload clear the conversation. Text length runs in the browser. A model step sends its input and instructions to Claude. A scan sends the current text to Pangram. **Change with Claude** sends the change request and plugin settings, including skill instructions. Provider usage may incur charges. The app stores configuration revisions per local profile in this browser. Anyone with access to this browser can switch profiles. Inputs and run results stay out of the revision store.
+
+Use **Share a copy** in a plugin’s editor to export its [definition](plugins/personal-tool.schema.json). Importing creates a disabled copy. Review its instructions before enabling it. A definition selects built-in capabilities and display options. It cannot add scripts or endpoints. Try the [release notes plugin](plugins/release-notes.json).
+
+### Sample Jira workspace
+
+Select **Jira workspace** for six sample issues and fixed text shortcuts. Pick **Blocker owners** on PAY-42, check PAY-7 and PAY-8, then choose **Apply to me**. Select **Refine** and **Unassigned** to see PAY-7 drop out. Try **Undo**, or switch sample profiles to see a separate workspace. Both sample profiles use browser storage.
+
+Use **Jira tools** to share a plugin definition and **Import plugin** to preview a copy. A copy holds the rule alone. Issue results and personal settings stay out of it.
 
 ### Jira
 
-The Next.js static export runs as Forge Custom UI on a Jira global page and an issue panel. Resolvers read Jira as the current user. The same evaluator and revision store serve the panel and the Rovo actions. Rovo can save a draft. Only the panel can apply it.
+The local Claude and Pangram adapters stay on the local server. The separate Jira export runs as Forge Custom UI on a Jira global page and an issue panel. Resolvers read Jira as the current user. The same evaluator and revision store serve the panel and the Rovo actions. Rovo can save a draft. Only the panel can apply it.
 
 Build the separate Jira resource with `pnpm build:forge`. For a fresh installation, [sign in to Forge](https://developer.atlassian.com/platform/forge/getting-started/) and [register your own app](https://developer.atlassian.com/platform/forge/cli-reference/register/) to set the app ID locally. Run `forge lint`, then `forge deploy -e development` and `forge install -e development` on a development site. Live Jira and Rovo integration still needs verification on a registered installation.
 
-Run `pnpm typecheck`, `pnpm test` and `pnpm build` to check the local dashboard.
+Run `pnpm typecheck`, `pnpm test` and `pnpm build` to check the local harness.
 
 ### Reference
 

@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal tool",
+  "description": "Settings for one personal text tool. Custom instructions are shared when exporting a skill. Inputs, outputs and credentials stay separate.",
+  "type": "object",
+  "required": ["id", "name", "enabled", "kind"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "name": { "$ref": "#/$defs/name" },
+    "enabled": { "$ref": "#/$defs/enabled" },
+    "kind": {
+      "description": "What the tool does.",
+      "type": "string",
+      "enum": ["pangram", "reply", "length", "skill"]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string", "const": "skill" } } },
+      "then": { "$ref": "#/$defs/skill" }
+    },
+    {
+      "if": { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string", "const": "pangram" } } },
+      "then": { "$ref": "#/$defs/pangram" }
+    },
+    {
+      "if": { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string", "const": "reply" } } },
+      "then": { "$ref": "#/$defs/reply" }
+    },
+    {
+      "if": { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string", "const": "length" } } },
+      "then": { "$ref": "#/$defs/length" }
+    }
+  ],
+  "$defs": {
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "enabled", "kind", "instruction"],
+      "properties": {
+        "id": true, "name": true, "enabled": true, "kind": true,
+        "instruction": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" },
+        "ui": { "$ref": "#/$defs/ui" }
+      }
+    },
+    "id": {
+      "description": "Stable slug: lowercase letters, digits and single inner hyphens, starting with a letter.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z](?:-?[a-z0-9])*$(?!\\n)"
+    },
+    "name": {
+      "description": "Display name: ASCII letters, digits and single spaces between words.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$(?!\\n)"
+    },
+    "enabled": {
+      "description": "Whether the tool can run.",
+      "type": "boolean"
+    },
+    "pangram": {
+      "description": "Scores text for human, assisted and AI writing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "enabled", "kind", "show", "target"],
+      "properties": {
+        "id": true,
+        "name": true,
+        "enabled": true,
+        "kind": true,
+        "show": {
+          "description": "Scores to show, in display order.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["human", "assisted", "ai"] }
+        },
+        "target": {
+          "description": "Human score, in percent, that counts as passing.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ui": { "$ref": "#/$defs/ui" }
+      }
+    },
+    "reply": {
+      "description": "Drafts a short reply to a post.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "enabled", "kind", "tone", "words", "language", "question"],
+      "properties": {
+        "id": true,
+        "name": true,
+        "enabled": true,
+        "kind": true,
+        "tone": { "type": "string", "enum": ["friendly", "direct", "curious"] },
+        "words": {
+          "description": "Longest reply, in words.",
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 250
+        },
+        "language": { "type": "string", "enum": ["English", "Spanish"] },
+        "question": {
+          "description": "Whether the reply ends with a question.",
+          "type": "boolean"
+        },
+        "ui": { "$ref": "#/$defs/ui" }
+      }
+    },
+    "length": {
+      "description": "Counts text against a limit.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "enabled", "kind", "unit", "limit", "readingTime"],
+      "properties": {
+        "id": true,
+        "name": true,
+        "enabled": true,
+        "kind": true,
+        "unit": { "type": "string", "enum": ["words", "characters"] },
+        "limit": {
+          "description": "Largest allowed count in the chosen unit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "readingTime": {
+          "description": "Whether to show an estimated reading time.",
+          "type": "boolean"
+        },
+        "ui": { "$ref": "#/$defs/ui" }
+      }
+    },
+    "ui": {
+      "description": "Optional dashboard presentation. When present, every setting is required.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["icon", "color", "widget", "shortcut", "position", "standalone"],
+      "properties": {
+        "icon": {
+          "type": "string",
+          "enum": ["linkedin", "pangram", "type", "sparkles", "code", "branch", "gauge", "check", "file", "zap", "bug", "message"]
+        },
+        "color": { "type": "string", "enum": ["pine", "blue", "plum", "amber", "slate"] },
+        "widget": { "description": "Dashboard widget size.", "type": "string", "enum": ["none", "compact", "wide"] },
+        "shortcut": { "description": "Whether the tool appears in the shortcut strip.", "type": "boolean" },
+        "position": { "description": "Order on the dashboard.", "type": "integer", "minimum": 1, "maximum": 12 },
+        "standalone": { "description": "Whether the tool opens on its own page.", "type": "boolean" }
+      }
+    }
+  }
+}

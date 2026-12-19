@@ -1,0 +1,48 @@
+import { useState } from 'react';
+import Markdown from 'markdown-to-jsx';
+import { Clipboard, Check, ArrowUpRight, LoaderCircle, RotateCcw } from 'lucide-react';
+import type { Tool } from '../../../src/core/tools';
+import { Trace } from './Trace';
+import type { useThread } from './useThread';
+
+function Reply({ text, use }: { text: string; use: () => void }) {
+  const [copied, set] = useState(false);
+  return <>
+    <div className="prose-chat">
+      <Markdown options={{ disableParsingRawHTML: true, overrides: {
+        img: () => null, a: { props: { target: '_blank', rel: 'noopener noreferrer' } },
+      } }}>{text}</Markdown>
+    </div>
+    <div className="reply-controls">
+      <button className="small" onClick={async e => {
+        const block = e.currentTarget.parentElement?.previousElementSibling;
+        try { await navigator.clipboard.writeText(text); set(true); }
+        catch { if (block) window.getSelection()?.selectAllChildren(block); }
+      }}>{copied ? <Check/> : <Clipboard/>}{copied ? 'Copied' : 'Copy'}</button>
+      <button className="small" onClick={use}><RotateCcw/>Use as input</button>
+    </div>
+  </>;
+}
+
+export function Thread({ session, tools, reuse, refine }: {
+  session: ReturnType<typeof useThread>; tools: Tool[]; reuse: (text: string) => void; refine: (t: Tool) => void;
+}) {
+  return <div role="log" aria-label="Conversation" className="messages" aria-live="polite">
+    {session.turns.map((turn,i) => {
+      const offer = turn.offer;
+      const tool = offer && tools.find(t => t.id === offer.id && t.enabled);
+      return <div className="turn" key={i}>
+        {turn.mode !== session.turns[i-1]?.mode && <div className="mode-note">{turn.mode}</div>}
+        <div className="user-bubble">{turn.sent}</div>
+        {turn.reply && <Reply text={turn.reply} use={() => reuse(turn.reply!)}/>}
+        {turn.error && <p role="alert">{turn.error} <button className="small" onClick={() => reuse(turn.sent)}>Edit message</button></p>}
+        {turn.revision !== undefined && <p className="mode-note">Change requested from v{turn.revision}</p>}
+        {tool && offer && <button className="offer" disabled={session.busy}
+          onClick={() => session.send(offer.source,[tool],'Run ' + tool.name + ' on this reply')}>
+          Run {tool.name} on the previous reply <ArrowUpRight/></button>}
+        {turn.results?.map(row => <Trace key={row.tool.id} row={row} reuse={reuse} refine={() => refine(row.tool)}/>)}
+      </div>;
+    })}
+    {session.pending && <p className="thinking"><LoaderCircle className="animate-spin"/>{session.pending}…</p>}
+  </div>;
+}

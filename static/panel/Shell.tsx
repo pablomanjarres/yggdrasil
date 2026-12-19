@@ -1,8 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowUpRight, BookOpen, Box, ChevronDown, ChevronsUpDown, CircleHelp, Database, FileInput,
-  Home, Link2, Menu, Moon, PanelLeft, Plus, Settings2, Sun, Undo2, X } from 'lucide-react';
+  Home, Link2, Menu, Moon, PanelLeft, Plus, Settings2, Sun, Undo2, X, GitBranch, MessageSquare, SquarePen } from 'lucide-react';
 import light from '../../brand/lockup-horizontal.svg';
 import night from '../../brand/lockup-dark.svg';
+import { Badge } from './bench/Appearance';
+import { appearance } from './bench/layout';
+import { deck } from './bench/engine';
 import { hosted, openSource } from './host';
 import { visiblePlugins } from '../../src/store';
 import type { Desk } from './useDesk';
@@ -16,15 +19,16 @@ export function JiraMark() {
 }
 
 export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(!hosted);
   const [menu, setMenu] = useState(false);
   const { workspace, setPanel, page, active, setPage } = d;
   const tools = visiblePlugins(workspace).filter(p => !workspace.disabled.includes(p.id));
+  const pinned = hosted ? [] : deck(workspace).filter(t => t.enabled && appearance(t).shortcut);
   const person = hosted ? 'My workspace' : d.profile === 'alex' ? 'Alex Morgan' : 'Sam Rivera';
   useEffect(() => {
     const keydown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMenu(false);
-      if (e.altKey && e.code === 'KeyN' && !d.panel) { e.preventDefault(); d.edit(); }
+      if (e.altKey && e.code === 'KeyN' && !d.panel) { e.preventDefault(); d.create(); }
     };
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
@@ -37,17 +41,24 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
       <div className="brand"><img src={(d.dark ? night : light).src} alt="Yggdrasil" />
         <button className="icon" aria-label="Collapse sidebar" onClick={() => setCollapsed(true)}><PanelLeft/></button>
       </div>
-      <button className="new-tool" onClick={() => d.edit()}><Plus/>New tool<kbd>⌥ N</kbd></button>
+      <button className="new-tool" onClick={d.create}><Plus/>{page === 'bench' ? 'Add plugin' : 'New tool'}<kbd>⌥ N</kbd></button>
       <nav>
+        {!hosted && <button aria-current={page === 'bench' ? 'page' : undefined}
+          onClick={() => setPage('bench')}><MessageSquare/>Chat</button>}
         <button aria-current={page === 'home' && !active ? 'page' : undefined}
-          onClick={() => { setPage('home'); d.setActive(''); }}><Home/>Workspace</button>
+          onClick={() => { setPage('home'); d.setActive(''); }}><Home/>{hosted ? 'Workspace' : 'Jira workspace'}</button>
         <button aria-current={page === 'tools' ? 'page' : undefined} onClick={() => setPage('tools')}>
-          <Box/>My tools{workspace.plugins.length > 0 && <small>{workspace.plugins.length}</small>}
+          <Box/>{hosted ? 'My tools' : 'Jira tools'}{workspace.plugins.length > 0 && <small>{workspace.plugins.length}</small>}
         </button>
         <button onClick={() => setPanel('import')}><FileInput/>Import plugin</button>
       </nav>
       <nav className="grow overflow-auto">
-        <h3>Shortcuts</h3>
+        {!!pinned.length && <h3>Pinned plugins</h3>}
+        {pinned.map(t => <button key={t.id} onClick={() => {
+          setPage('bench');
+          d.selectShortcut(t.id);
+        }}><Badge t={t}/><span className="truncate">{t.name}</span></button>)}
+        <h3>Jira shortcuts</h3>
         {tools.map(p => <button key={p.id} aria-current={page === 'home' && active === p.id ? 'page' : undefined}
           onClick={() => d.refresh(d.key, p.id)}><Box/><span className="truncate">{p.name}</span></button>)}
         <button onClick={() => d.refresh(d.key, '')}><Link2/>All links</button>
@@ -68,14 +79,18 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
       <header>
         <button className="icon mobile" aria-label="Open navigation" onClick={() => setMenu(true)}><Menu/></button>
         {collapsed && <button className="icon desktop" aria-label="Show sidebar" onClick={() => setCollapsed(false)}><PanelLeft/></button>}
-        <button className="context" onClick={() => d.locked ? openSource(d.key) : setPanel('issue')}>
+        {page === 'bench' ? <button className="context" onClick={() => setPanel('profile')}>
+          {collapsed ? <img className="mini-brand" src={(d.dark ? night : light).src} alt="Yggdrasil"/> : <GitBranch/>}
+          <span>{person}</span><ChevronDown/>
+        </button> : <button className="context" onClick={() => d.locked ? openSource(d.key) : setPanel('issue')}>
           <JiraMark/><strong>{d.key || 'Select issue'}</strong>
           {d.data && <span className="truncate">{d.data.issue.summary}</span>}
           {d.locked ? <ArrowUpRight/> : <ChevronDown/>}
-        </button>
+        </button>}
+        {page === 'bench' && <button className="icon" aria-label="New chat" title="New chat" onClick={d.newThread}><SquarePen/></button>}
         <div className="flex-1"/>
-        {d.draft && d.data && <button className="draft" aria-label="Review draft" onClick={() => setPanel('preview')}><BookOpen/>Draft</button>}
-        {!hosted && <button className="sample" onClick={() => setPanel('profile')}><Database/>Sample data</button>}
+        {d.draft && <button className="draft" aria-label="Review draft" onClick={() => setPanel('preview')}><BookOpen/>Draft</button>}
+        {!hosted && page !== 'bench' && <button className="sample" onClick={() => setPanel('profile')}><Database/>Sample data</button>}
         <button className="icon" aria-label={d.dark ? 'Light mode' : 'Dark mode'} onClick={() => {
           d.setDark(!d.dark);
           if (!hosted) localStorage.setItem('ygg.theme', d.dark ? 'light' : 'dark');
