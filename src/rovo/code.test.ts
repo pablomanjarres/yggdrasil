@@ -16,6 +16,18 @@ function setup() {
 }
 
 describe('app code actions', () => {
+  it('preserves literal line breaks inside JSON file edits without relaxing source validation', async () => {
+    const { actions, store } = setup();
+    const path = 'tools/Note.tsx';
+    const note = 'export default () => {\r\n\tconst label = "Say \\"hi\\"";\n\n return <p>{label}</p>\n}';
+    const write = (text: string) => actions.writeAppCode({
+      baseRevision:0, edits: JSON.stringify({[path]:text}, null, 2).replaceAll('\\n','\n').replaceAll('\\r','\r').replaceAll('\\t','\t'),
+    }, principal(A));
+    await expect(write(note + '\nfetch("/")')).rejects.toThrow(/Browser APIs/);
+    expect(await write(note)).toMatchObject({revision:1});
+    expect((await store.current(A)).workspace.code?.[path]).toBe(note);
+  });
+
   it('quotes only bare CSS variables at parser errors before validating the entire edit', async () => {
     const { actions, store } = setup();
     const path = 'tools/Choices.tsx';
