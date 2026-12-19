@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ArrowUpIcon, BarricadeIcon, CaretDownIcon, KeyboardIcon, PlusIcon, SlidersHorizontalIcon,
   UserCircleDashedIcon } from '@phosphor-icons/react';
 import { shortcut } from '../../src/core/commands';
@@ -9,15 +8,19 @@ import { ProductMark } from './ProductMark';
 import { starters } from './rules';
 import type { Desk } from './useDesk';
 
-export function Composer({ d }: { d: Desk }) {
+export function Composer({ d, title, compact }: { d: Desk; title: string; compact: boolean }) {
   const { query, setQuery } = d;
-  const [unrecognized, setUnrecognized] = useState('');
   const enabled = enabledPlugins(d.workspace);
   function send() {
     if (!query.trim() || d.busy) return;
     if (hosted) { void d.ask(query); return; }
     const action = shortcut(query, enabled);
-    if (action.kind === 'unknown') { setUnrecognized(query); return; }
+    if (action.kind === 'unknown') {
+      d.setPage('bench');
+      if (!d.askLocal.current?.(query)) d.attach.current?.('Workspace.jsx request',query);
+      setQuery('');
+      return;
+    }
     if (action.kind === 'run') void d.refresh(d.key, action.id);
     if (action.kind === 'all') void d.refresh(d.key, '');
     if (action.kind === 'create') {
@@ -26,12 +29,12 @@ export function Composer({ d }: { d: Desk }) {
     setQuery('');
   }
   return <section className="composer" aria-label="Workspace">
-    <Grove/>
-    <h1>What can I help you ship?</h1>
+    {!compact && <Grove/>}
+    <h1>{title}</h1>
     <form onSubmit={e => { e.preventDefault(); send(); }}>
-      <textarea id="request" aria-label="Request" placeholder={hosted ? 'Ask Rovo about this issue or describe a new tool…' :
-        'Try “Who owns the open blockers?” or run a saved tool…'}
-        value={query} onChange={e => { setQuery(e.target.value); setUnrecognized(''); }}
+      <textarea id="request" aria-label="Request" placeholder={hosted ? 'Ask Rovo to change this workspace or build a tool…' :
+        'Ask Claude to edit Workspace.jsx or run a shortcut…'}
+        value={query} onChange={e => { setQuery(e.target.value); }}
         onKeyDown={e => {
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
         }}/>
@@ -44,8 +47,6 @@ export function Composer({ d }: { d: Desk }) {
         <button className="submit" disabled={d.busy || !query.trim()} aria-label={hosted ? 'Ask Rovo' : 'Run shortcut'}><ArrowUpIcon weight="bold"/></button>
       </div>
     </form>
-    {unrecognized && query === unrecognized && <p className="hint" role="status">Local mode uses fixed shortcuts. <button onClick={() => d.setPanel('help')}>
-      See supported requests</button> or <button onClick={() => d.edit()}>make a tool</button>.</p>}
     <div className="starters">
       {starters.map((plugin, i) => {
         const saved = enabled.find(p => p.name === plugin.name);

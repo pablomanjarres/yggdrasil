@@ -32,6 +32,14 @@ export function Workbench({ d }: { d: Desk }) {
   const plan = target === '/change', chain = target === '/workflow';
   const session = useThread(d,mode,all,active);
   const { pending, busy, source, studio, turns, pin, providers } = session;
+  useEffect(() => {
+    d.askLocal.current = text => {
+      if (busy || !providers.model) return false;
+      void session.send('In my Jira Workspace.jsx, ' + text, 'chat', text);
+      return true;
+    };
+    return () => { d.askLocal.current = null; };
+  }, [session]);
   const empty = !turns.length && !studio.open;
   const suggestion = active.find(t => t.id === pin && !appearance(t).shortcut);
   const action: 'chat' | 'plan' | Tool[] = plan ? 'plan' : chain ? sequence : plugin ? [plugin] : 'chat';
