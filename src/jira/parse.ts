@@ -1,4 +1,5 @@
 import type { Fact } from '../core';
+import { isOpen } from '../core/dependencies';
 
 export const BLOCKS_TYPE = 'Blocks';
 export const LINK_CAP = 20;
@@ -41,11 +42,24 @@ export function hasBlocksType(body: unknown): boolean | undefined {
   return types.some((type) => text(prop(type, 'name')) === BLOCKS_TYPE);
 }
 
+export interface RootIssue {
+  key: string;
+  summary: string;
+  status: string;
+  /** The status category key of the current issue, when Jira returned one. */
+  statusCategory?: string;
+}
+
 export interface ParsedRoot {
-  issue: { key: string; summary: string; status: string };
+  /** The numeric ID of the current issue, when Jira returned one. Used to recognize reverse links. */
+  id?: string;
+  issue: RootIssue;
   facts: Fact[];
   reasons: string[];
 }
+
+/** Identity of the current issue, as needed to find it among another issue's links. */
+export type RootIdentity = Pick<ParsedRoot, 'id'> & { key: string };
 
 /** Normalizes a Get issue response into root details and at most LINK_CAP link facts. */
 export function parseRoot(body: unknown, fallbackKey: string, blocksKnown: boolean): ParsedRoot {
@@ -60,15 +74,14 @@ export function parseRoot(body: unknown, fallbackKey: string, blocksKnown: boole
     if (fact) facts.push(fact);
     else reasons.push('link-unreadable');
   }
-  return {
-    issue: {
-      key: text(prop(body, 'key')) ?? fallbackKey,
-      summary: root.summary ?? '',
-      status: root.status ?? '',
-    },
-    facts,
-    reasons,
+  const issue: RootIssue = {
+    key: text(prop(body, 'key')) ?? fallbackKey,
+    summary: root.summary ?? '',
+    status: root.status ?? '',
   };
+  if (root.statusCategory !== undefined) issue.statusCategory = root.statusCategory;
+  const id = text(prop(body, 'id'));
+  return { ...(id !== undefined && NUMERIC_ID.test(id) ? { id } : {}), issue, facts, reasons };
 }
 
 function parseLink(link: unknown, blocksKnown: boolean): Fact | undefined {
@@ -82,12 +95,59 @@ function parseLink(link: unknown, blocksKnown: boolean): Fact | undefined {
   return { id, key, direction, ...readDetails(prop(other, 'fields')) };
 }
 
-/** Maps a search response to details by issue ID. */
-export function parseSearch(body: unknown): Map<string, Details> {
-  const found = new Map<string, Details>();
+/**
+ * Reads another issue's links and returns the distinct keys of its open incoming Blocks
+ * links, excluding the current issue. Returns undefined unless the evidence is complete:
+ * a readable list within LINK_CAP, every entry well formed with one ID per key, every
+ * incoming blocker with a known status category and a Blocks link from the current issue.
+ */
+export function otherOpenBlockers(links: unknown, root: RootIdentity): string[] | undefined {
+  if (!Array.isArray(links) || links.length > LINK_CAP) return undefined;
+  const keyById = new Map<string, string>();
+  const idByKey = new Map<string, string>();
+  const open = new Set<string>();
+  let reverseEdge = false;
+  for (const link of links) {
+    const type = text(prop(prop(link, 'type'), 'name'));
+    const inward = prop(link, 'inwardIssue');
+    const outward = prop(link, 'outwardIssue');
+    if (type === undefined || (inward === undefined) === (outward === undefined)) return undefined;
+    const other = inward ?? outward;
+    const id = text(prop(other, 'id'));
+    const key = text(prop(other, 'key'));
+    if (id === undefined || key === undefined || !NUMERIC_ID.test(id)) return undefined;
+    if ((keyById.get(id) ?? key) !== key || (idByKey.get(key) ?? id) !== id) return undefined;
+    keyById.set(id, key);
+    idByKey.set(key, id);
+    if (type !== BLOCKS_TYPE || inward === undefined) continue;
+
+    const keyMatch = key === root.key;
+    if (root.id !== undefined && (id === root.id) !== keyMatch) return undefined;
+    if (keyMatch) {
+      reverseEdge = true;
+      continue;
+    }
+    const category = readDetails(prop(inward, 'fields')).statusCategory;
+    if (category === 'done') continue;
+    if (!isOpen(category)) return undefined;
+    open.add(key);
+  }
+  return reverseEdge ? [...open] : undefined;
+}
+
+type SearchDetails = Details & Pick<Fact, 'otherBlockers'>;
+
+/** Maps a search response to details by issue ID, with blocker evidence when it is conclusive. */
+export function parseSearch(body: unknown, root: RootIdentity): Map<string, SearchDetails> {
+  const found = new Map<string, SearchDetails>();
   for (const issue of list(prop(body, 'issues'))) {
     const id = text(prop(issue, 'id'));
-    if (id !== undefined) found.set(id, readDetails(prop(issue, 'fields')));
+    if (id === undefined) continue;
+    const fields = prop(issue, 'fields');
+    const details: SearchDetails = readDetails(fields);
+    const otherBlockers = otherOpenBlockers(prop(fields, 'issuelinks'), root);
+    if (otherBlockers !== undefined) details.otherBlockers = otherBlockers;
+    found.set(id, details);
   }
   return found;
 }
