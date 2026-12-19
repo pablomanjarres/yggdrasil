@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpIcon, StopCircleIcon, GitBranchIcon, PlusIcon, SlidersHorizontalIcon, MagicWandIcon, FlowArrowIcon, XIcon } from '@phosphor-icons/react';
 import type { Tool } from '../../../src/core/tools';
 import type { Desk } from '../useDesk';
-import { ProductMark } from '../ProductMark';
 import { Grove } from '../Grove';
 import { Widgets } from './Widgets';
 import { Modes } from './ModePicker';
@@ -11,6 +10,7 @@ import { Badge } from './Appearance';
 import { appearance, workflow } from './layout';
 import { deck, external } from './engine';
 import { focused, presets, readModes, type Mode } from './modes';
+import { StudioView, CanvasButton, Disclosure } from '../studio/StudioView';
 import { useThread } from './useThread';
 
 const example = 'We spent a full morning trying to reproduce a checkout bug. The test database kept returning a successful refund because the first request had already gone through. Running two requests at once exposed the problem. Both could pass the duplicate check before either saved its result. We added a regression test for overlapping requests and moved the check into the same transaction as the refund.';
@@ -31,8 +31,8 @@ export function Workbench({ d }: { d: Desk }) {
   const plugin = active.find(t => t.id === target);
   const plan = target === '/change', chain = target === '/workflow';
   const session = useThread(d,mode,all,active);
-  const { pending, busy, source, turns, pin, providers } = session;
-  const empty = !turns.length;
+  const { pending, busy, source, studio, turns, pin, providers } = session;
+  const empty = !turns.length && !studio.open;
   const suggestion = active.find(t => t.id === pin && !appearance(t).shortcut);
   const action: 'chat' | 'plan' | Tool[] = plan ? 'plan' : chain ? sequence : plugin ? [plugin] : 'chat';
   const services = Array.isArray(action) ? external(action) : 'Claude';
@@ -85,10 +85,10 @@ export function Workbench({ d }: { d: Desk }) {
   const changeRequest = (value: string) => { setInput(value); choose('/change'); };
   const reuse = (text: string) => { setInput(text.slice(0,12000)); choose(); };
   const refine = (t: Tool) => changeRequest('Change ' + t.name + ' to ');
-  return <div className={'harness' + (empty ? ' fresh' : '')} hidden={d.page !== 'bench'}>
-    <Widgets tools={tools} input={input || source} latest={input ? [] : session.latest} busy={busy}
+  return <div className={'harness' + (empty ? ' fresh' : studio.open ? ' composing' : '')} hidden={d.page !== 'bench'}>
+    {studio.open ? <StudioView studio={studio} busy={busy}/> : <Widgets tools={tools} input={input || source} latest={input ? [] : session.latest} busy={busy}
       add={d.create} customize={() => d.setPanel('layout')} edit={t => d.configure(t,true)} choose={t => choose(t.id)}
-      run={t => input.trim() || source ? submit([t]) : choose(t.id)}/>
+      run={t => input.trim() || source ? submit([t]) : choose(t.id)}/>}
     <div className="lane">
       {empty ? <div className="welcome">
         <Grove/><h1>{mode === presets[0] ? 'What are we working on?' : mode.name}</h1>
@@ -114,7 +114,7 @@ export function Workbench({ d }: { d: Desk }) {
           </div>}
           <textarea aria-label="Message" ref={field} value={input} rows={2} maxLength={plan ? 1000 : 12000}
             placeholder={plan ? 'Describe a widget, skill or layout change…' : plugin || chain ?
-              source ? 'Use the last result or paste text…' : 'Paste text to run…' : 'Message Yggdrasil…'}
+              source ? 'Use the last result or paste text…' : 'Paste text to run…' : studio.open ? 'Ask for an edit or change the layout…' : 'Message Yggdrasil…'}
             onKeyDown={e => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
               if (e.key === 'Escape') choose();
@@ -123,6 +123,7 @@ export function Workbench({ d }: { d: Desk }) {
             <button className="icon" aria-label="Choose a tool" title="Choose a tool" onClick={() => menu.current?.showModal()}><PlusIcon/></button>
             <Modes selected={mode} custom={custom} choose={change} save={save} tools={all} disabled={busy}/>
             <div className="grow"/>
+            <CanvasButton studio={studio} busy={busy}/>
             <button className="small reshape" title="Change harness" aria-label="Change harness" onClick={() => choose('/change')}>
               <MagicWandIcon weight="duotone"/><span>Change harness</span></button>
             {pending ? <button className="submit" aria-label="Stop" onClick={session.stop}><StopCircleIcon/></button> :
@@ -132,8 +133,9 @@ export function Workbench({ d }: { d: Desk }) {
         </div>
         <p className="usage">{plan ? 'Claude sees your request and plugin settings. Review before applying.' :
           Array.isArray(action) ? (services ? 'Sends text to ' + services + '. Nothing is posted.' : 'Runs locally.') :
-          providers.model ? <><ProductMark product="claude"/>Claude · {active.length} tools · Recent replies and generated drafts in context</> : 'Claude unavailable · Local tools still work'}</p>
+          providers.model ? <Disclosure studio={studio} connected={providers.pangram}/> : 'Claude unavailable · Local tools still work'}</p>
         {empty && <div className="ideas">
+          <button onClick={() => reuse('Write a LinkedIn post about catching a double refund with two simultaneous requests. Put a photo after the first paragraph and track it with Pangram.')}>Draft a post</button>
           <button onClick={() => reuse(example)}>Load example</button>
           <button onClick={() => changeRequest(idea)}><GitBranchIcon/>Add a release notes widget</button>
         </div>}
