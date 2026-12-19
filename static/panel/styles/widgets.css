@@ -1,0 +1,64 @@
+[data-tint=pine] { --tint: #256148; }
+[data-tint=blue] { --tint: #1673b6; }
+[data-tint=plum] { --tint: #80558f; }
+[data-tint=amber] { --tint: #a66a23; }
+[data-tint=slate] { --tint: #536674; }
+.badge, .swatches button { background: var(--tint); color: white; }
+[data-icon=linkedin] { font: bold 21px/1 Arial,sans-serif; letter-spacing: -.04em; }
+[data-icon=type] { font: 16px/1 'IBM Plex Serif',serif; }
+[data-icon=pangram] { font: italic 22px/1 'IBM Plex Serif',serif; }
+.badge svg { color: inherit; width: 18px; height: 18px; }
+nav .badge { height: 19px; width: 19px; border-radius: 5px; }
+nav .badge b { font-size: 12px; }
+nav .badge svg { color: white; width: 13px; height: 13px; }
+
+.badge { display: inline-grid; place-items: center; font-weight: 600; border-radius: 6px; height: 23px; width: 23px; flex-shrink: 0; }
+.badge svg, .badge .lucide { width: 15px; height: 15px; color: white; }
+.badge b { font-size: 14px; }
+.face, .widget-name, .float-bar { display: flex; align-items: center; min-width: 0; gap: 8px; }
+.widget-name { flex: 1; text-align: left; }
+.widget-name strong { font-weight: 500; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.float-toggle, .floating { position: fixed; z-index: 3; background: color-mix(in srgb, var(--panel) 96%,transparent);
+  border: 1px solid var(--border); box-shadow: 0 3px 6px #182a2105, 0 9px 35px -8px #10261819; backdrop-filter: blur(20px); }
+.float-toggle { top: 16px; right: 68px; padding: 7px 12px; border-radius: 18px; font-size: 13px; }
+.floating { right: 22px; top: 72px; width: min(286px,calc(100vw - 20px)); padding: 10px;
+  border-radius: 17px; max-height: calc(100dvh - 98px); overflow-y: auto; scrollbar-width: thin; }
+.float-bar { padding: 0 2px 8px 5px; border-bottom: 1px solid var(--border); margin-bottom: 5px; gap: 3px; }
+.handle { flex: 1; cursor: grab; touch-action: none; color: var(--muted); font-size: 13px; padding: 4px; user-select: none; }
+.handle:active { cursor: grabbing; }
+.floating .icon { width: 24px; height: 25px; }
+.floating .icon svg { width: 15px; height: 15px; }
+.widget-row { border-radius: 9px; padding: 7px 3px 7px 6px; }
+.widget-row:hover { background: var(--rail); }
+.widget-row .face { gap: 3px; }
+.widget-row small { color: var(--muted); font-size: 11px; margin-right: 3px; }
+.widget-row .face .icon:last-child { color: var(--brand); }
+.widget-row .widget-name { padding-right: 3px; }
+.widget-detail { font-size: 12px; padding: 5px 4px 0 31px; color: var(--muted); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.fractions { display: flex; gap: 20px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 9px 0 0 32px; }
+.fractions strong { font-size: 16px; color: var(--ink); display: block; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.tile { border-radius: 12px; background: var(--panel); border: 1px solid var(--edge); min-width: 0; overflow-wrap: anywhere; }
+.tile.wide { grid-column: 1 / -1; }
+.miniature.tiles { gap: 8px; margin: 14px 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.miniature .tile { padding: 10px; box-shadow: none; }
+.miniature .widget-name { width: 100%; margin-bottom: 6px; }
+.miniature .face { flex-wrap: wrap; }
+.miniature .icon:disabled { opacity: .35; }
+.panes { margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.panes button { flex: 1; justify-content: center; }
+.marks, .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+.marks button, .swatches button { width: 33px; height: 33px; border-radius: 8px; justify-content: center; }
+.marks button { background: var(--rail); }
+.marks button[aria-pressed=true] { outline: 2px solid var(--brand); }
+.swatches button:not(:disabled):hover { background: var(--tint); outline: 2px solid var(--ink); }
+.appearance label { margin-top: 11px; }
+.panel .appearance .face { padding: 10px; border-radius: 9px; background: var(--rail); }
+.panel .proposal small { color: var(--muted); }
+
+@media (max-width: 670px) { .float-toggle { right: 46px; top: 10px; } }
+@media (max-width: 410px) {
+  .miniature.tiles { grid-template-columns: minmax(0,1fr); }
+  .float-toggle { padding: 7px 8px; gap: 4px; font-size: 12px; }
+}

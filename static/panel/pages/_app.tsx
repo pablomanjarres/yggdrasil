@@ -9,6 +9,8 @@ import '../styles/shell.css';
 import '../styles/workspace.css';
 import '../styles/panels.css';
 import '../styles/narrow.css';
+import '../styles/bench.css';
+import '../styles/widgets.css';
 import icon from '../../../brand/app-icon.png';
 
 export default function App({ Component, pageProps }: AppProps) {

@@ -1,7 +1,9 @@
 dialog { margin: auto; background: var(--panel); color: var(--ink); border-radius: 17px; max-height: 92dvh;
   width: min(570px, 94vw); max-width: none; box-shadow: 0 20px 100px #05191133; overflow: auto; }
 dialog::backdrop { background: rgb(10 24 19 / 34%); }
-dialog.drawer { margin: 0 0 0 auto; border-radius: 0; width: min(470px, 100vw); max-height: none; min-height: 100dvh; }
+dialog.drawer { margin: 0 0 0 auto; border-radius: 0; width: min(470px, 100vw); height: 100dvh; max-height: 100dvh; }
+.drawer .panel { min-height: 100%; display: flex; flex-direction: column; }
+.drawer footer { position: sticky; bottom: -24px; background: var(--panel); padding: 14px 0 22px; margin-bottom: -24px; }
 .panel { padding: 20px 26px 24px; overflow-wrap: anywhere; min-height: inherit; }
 .panel .section-heading { border-bottom: 1px solid var(--border); padding-bottom: 13px; margin-bottom: 20px; }
 .panel h2 { font-size: 19px; }
