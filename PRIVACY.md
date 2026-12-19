@@ -6,7 +6,7 @@ This policy covers the Yggdrasil app installed in Jira Cloud through Atlassian F
 
 ## What the app reads
 
-When you open an issue or run a tool, Yggdrasil uses your Jira permissions to read the issue, its links and the linked work you can see. It uses issue keys and IDs, link types, summaries, statuses and assignee display names to show dependencies and identify missing owners. It reads these details from Jira on demand. It does not write to your Jira issues or save a copy of these results in its workspace store.
+When you open the issue picker on the Jira global page, Yggdrasil checks up to 40 recent open issues with dependency links to suggest blockers. When you open an issue or run a tool, Yggdrasil uses your Jira permissions to read the issue, its links and the linked work you can see. It also checks the linked work for other blockers. It uses issue keys and IDs, link types, summaries, statuses and assignee display names to show dependencies and identify missing owners. It reads these details from Jira on demand. It does not write to your Jira issues or save a copy of these results in its workspace store.
 
 ## What the app saves
 

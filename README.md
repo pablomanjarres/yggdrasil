@@ -22,6 +22,14 @@ The next time you correct the result, the agent can propose a revision. “Skip 
 | Redesign the app or create an interactive tool | Ask in chat. Your TSX and CSS changes take effect together in one personal revision. |
 | Connect a service or add permissions | Extend the [MIT-licensed](LICENSE) host and release the change through Forge. |
 
+### See what a fix would change
+
+Open Yggdrasil in Jira and pick a suggested issue or enter a key. The suggestions rank recent blockers by how many visible open issues depend on them. Choose **What if we fix…** to see which tickets have another blocker. The simulation leaves Jira unchanged. Missing evidence is marked for verification.
+
+Choose **Draft updates by owner** and send the request to Rovo. Confirm the chart, then select an owner to edit their draft. **Add owner chart** installs the same editable personal tool directly. Neither path sends a message. Draft text lasts only for the current view.
+
+For a custom tool, ask for a checklist of tickets that will still need attention. Personal tools can read `blockingThis`, `waitingOnThis`, and the arrays `afterFix.stillBlocked`, `afterFix.lastBlocker` and `afterFix.unknown`. These describe visible Jira links. Release approval stays with the team.
+
 ### Try a personal redesign
 
 Ask “Redesign the app as a midnight console with a violet accent. Add a release bar above the header and build an interactive error rate calculator with requests and errors as inputs.” Try 12 errors in 800 requests. The rate should be 1.5%.
