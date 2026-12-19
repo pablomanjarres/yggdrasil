@@ -12,8 +12,11 @@ function checkPath(name: string) {
     throw Error('Choose an existing file or tools/PascalCase.tsx.');
 }
 
-function checkModule(source: string) {
-  const ast = parse(source, { sourceType: 'module', plugins: ['typescript', 'jsx'] });
+function checkModule(source: string, edited: boolean) {
+  const ast = parse(source, { sourceType: 'module', plugins: ['typescript', 'jsx'], tokens: edited });
+  if (ast.tokens?.some((token, i, tokens) => token.type.label === 'name' &&
+      ['prompt','alert','confirm'].includes(token.value) && tokens[i+1]?.type.label === '('))
+    throw Error('Popups are unavailable. Use an inline textarea and useState for editable drafts.');
   if (!ast.program.body.some(node => node.type === 'ExportDefaultDeclaration'))
     throw Error('Export a default component.');
   for (const node of ast.program.body) {
@@ -24,7 +27,7 @@ function checkModule(source: string) {
     throw Error('Use synchronous local computation. Browser APIs are unavailable.');
 }
 
-export function validateCode(value: unknown): Code {
+export function validateCode(value: unknown, edited: string[] = []): Code {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected app files.');
   const entries = Object.entries(value);
   if (entries.length > 32 || new TextEncoder().encode(JSON.stringify(value)).length > 40000)
@@ -34,7 +37,7 @@ export function validateCode(value: unknown): Code {
     if (typeof text !== 'string' || !text.trim() || text.length > 20000) throw Error('Provide 1–20000 characters for ' + name);
     try {
       if (name.endsWith('.css')) validateStyles(text);
-      else checkModule(text);
+      else checkModule(text, edited.includes(name));
     } catch (error) {
       throw Error(name + ' · ' + (error instanceof Error ? error.message : 'Invalid file'));
     }
@@ -51,7 +54,7 @@ export function applyCode(code: Code, edits: unknown) {
     if (content === null || content === defaults[name]) delete next[name];
     else next[name] = content;
   }
-  return validateCode(next);
+  return validateCode(next, Object.keys(edits));
 }
 
 export function readCode(code: Code, path?: string) {
