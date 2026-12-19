@@ -1,4 +1,5 @@
 import type { Fact } from '../../src/core';
+import { rankRecovery, type Recovery } from '../../src/core/recovery';
 import type { JiraReadResult } from '../../src/jira';
 import { createStore, type StorageAdapter } from '../../src/store';
 
@@ -24,6 +25,19 @@ export function sampleRead(key: string): JiraReadResult {
   const otherBlockers = links.filter(f => f.direction === 'blockedBy' && f.statusCategory !== 'done' && f.key !== key).map(f => f.key);
   const facts = link ? [{ ...release, direction: reversed[link.direction], otherBlockers }] : links;
   return { issue: { key, summary: issue.summary ?? '', status: issue.status ?? '', statusCategory: issue.statusCategory }, facts, partial: false, reasons: [] };
+}
+
+export function sampleRecovery(key: string): Recovery {
+  const options = [
+    ticket('14', 'Check refund alerts', 'To do', 'Sam'),
+    ticket('15', 'Add retry metrics', 'To do', 'Sam'),
+    ticket('11', 'Document the rollback steps', 'To do', null),
+  ].map(t => ({ key:t.key, fields:{
+    summary:t.summary, status:{name:t.status, statusCategory:{key:t.statusCategory}},
+    assignee:t.assignee && {accountId:t.assignee}, issuelinks:[], priority:{name:'Medium'},
+  }}));
+  const accountId = tickets.find(t => t.key === key)?.assignee;
+  return {scope:'sprint', label:'Checkout sprint', ...rankRecovery(options, accountId ? {key,accountId} : {key})};
 }
 
 const prefix = 'yggdrasil.sample.v1.';

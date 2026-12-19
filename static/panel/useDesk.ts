@@ -4,7 +4,7 @@ import { ownerChart, type Chart } from '../../src/live/chart';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Fact, Plugin } from '../../src/core';
 import type { Tool } from '../../src/core/tools';
-import type { JiraReadResult } from '../../src/jira';
+import type { IssueData } from './host';
 import { defaultWorkspace, type Draft, type Snapshot, type Workspace } from '../../src/store';
 import { useSync } from './surface/useSync';
 import { initialContext, hosted, openRovo, session } from './host';
@@ -36,7 +36,7 @@ export function useDesk() {
     setTool(t); setInterfaceFirst(appearance); setPanel('configure');
   }
   function create() { if (page === 'bench') setPanel('picker'); else edit(); }
-  const [data, setData] = useState<JiraReadResult>();
+  const [data, setData] = useState<IssueData>();
   const [detail, setDetail] = useState<Fact>();
   const [active, setActive] = useState('');
   const [query, setQuery] = useState('');
@@ -92,7 +92,7 @@ export function useDesk() {
     } else if (state.draft) setNotice({ text: 'Rovo prepared a draft. Choose Review draft.' });
   });
   const checkCode = (edits: Edits) => checkEdits(workspace.code ?? {}, edits,
-    { issue: data?.issue ?? null, facts: data?.facts ?? [], input: liveInput });
+    { issue: data?.issue ?? null, facts: data?.facts ?? [], partial: data?.partial ?? true, recovery: data?.recovery, input: liveInput });
   const saveCode = async (edits: Edits) => {
     let saved = false;
     await perform(async () => {
