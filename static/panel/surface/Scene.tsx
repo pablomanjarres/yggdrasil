@@ -52,7 +52,7 @@ function View({ d, root }: Props & { root: Component }) {
   const prompts = children.filter(n => n.tag === 'Prompt');
   const { side, width, title, accent } = root.props;
   const review = !tabs.length && !dock && (!d.workspace.source || title === 'Release review' || title === 'What can I help you ship?');
-  return <div className={review ? 'workspace-stage review-desk' : 'workspace-stage'} data-color={accent || d.workspace.accent}>
+  return <div className={review ? 'workspace-stage review-desk' : 'workspace-stage'} data-color={accent || undefined}>
     <div className="live-surface" data-width={width}>
       <Live name="Jira" parts={{
       Canvas: <>{tabs.length > 0 && <section className="live-canvas" data-side={side}>
