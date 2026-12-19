@@ -1,3 +1,4 @@
+import { RecentIssues } from './RecentIssues';
 import { Root } from './live/Root';
 import { Live } from './live/Live';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -14,7 +15,7 @@ import { visiblePlugins } from '../../src/store';
 import type { Desk } from './useDesk';
 
 export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
-  const [collapsed, setCollapsed] = useState(!hosted);
+  const [collapsed, setCollapsed] = useState(true);
   const [menu, setMenu] = useState(false);
   const { workspace, setPanel, page, active, setPage } = d;
   const tools = visiblePlugins(workspace).filter(p => !workspace.disabled.includes(p.id));
@@ -70,7 +71,8 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
   const topbar = <Live name="Topbar" parts={{
       Navigation: <><button className="icon mobile" aria-label="Open navigation" onClick={() => setMenu(true)}><ListIcon/></button>
         {collapsed && <button className="icon desktop" aria-label="Show sidebar" onClick={() => setCollapsed(false)}><SidebarSimpleIcon/></button>}</>,
-      Context: <>{page === 'bench' ? <button className="context" onClick={() => setPanel('profile')}>
+      Context: <>{page !== 'bench' && collapsed && <img className="mini-brand desktop" src={(d.dark ? night : light).src} alt="Yggdrasil"/>}
+        {page === 'bench' ? <button className="context" onClick={() => setPanel('profile')}>
           {collapsed ? <img className="mini-brand" src={(d.dark ? night : light).src} alt="Yggdrasil"/> : <GitBranchIcon/>}
           <span>{person}</span><CaretDownIcon/>
         </button> : <button className="context" onClick={() => d.locked ? openSource(d.key) : setPanel('issue')}>
@@ -79,7 +81,7 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
           {d.locked ? <ArrowUpRightIcon/> : <CaretDownIcon/>}
         </button>}
         {page === 'bench' && <button className="icon" aria-label="New chat" title="New chat" onClick={d.newThread}><NotePencilIcon/></button>}</>,
-      Project: <>{page === 'bench' && <ProjectButtons d={d}/>}</>,
+      Project: <>{page === 'bench' ? <ProjectButtons d={d}/> : <RecentIssues d={d}/>}</>,
       Actions: <><button className="icon" title="Edit app source" aria-label="Edit app source" onClick={() => d.openEditor(true)}><CodeIcon/></button>
         {d.draft && <button className="draft" aria-label="Review draft" onClick={() => setPanel('preview')}><BookOpenIcon/>Draft</button>}
         {!hosted && page !== 'bench' && <button className="sample" onClick={() => setPanel('profile')}><DatabaseIcon/>Sample data</button>}
