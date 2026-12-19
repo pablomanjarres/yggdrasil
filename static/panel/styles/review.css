@@ -6,7 +6,7 @@
   box-shadow: 0 8px 24px -18px #15372728;
 }
 .issue-flow[data-verdict=blocked], .issue-flow[data-verdict=unknown] { --guard: #92500d; }
-.dark .issue-flow:is([data-verdict=blocked],[data-verdict=unknown]) { --guard: #f9c476; }
+[data-paper=dark] .issue-flow:is([data-verdict=blocked],[data-verdict=unknown]) { --guard: #f9c476; }
 .trail-head, .trail-root, .trail-link, .trail-meta, .trail-meta > span {
   display:flex; align-items:center; gap:9px;
 }
@@ -33,7 +33,7 @@
 .trail-meta svg { width:16px; }
 .trail-state { font-size:12px; font-weight:500; padding:3px 8px; border-radius:6px;
   color:#235597; background:#eaf2ff; }
-.dark .trail-state { color:#c1ddff; background:#243458; }
+[data-paper=dark] .trail-state { color:#c1ddff; background:#243458; }
 .trail-link .follow-link { color:var(--brand); }
 .needs-owner { color:var(--guard); font-weight:500; }
 .brief-panel { padding:15px 20px; border-block:1px solid var(--border); background:var(--paper); }
@@ -80,6 +80,6 @@
   .trail-meta { gap:5px; font-size:12px; }
 }
 @media(max-width:650px) { .recent-issues { max-width:92px; } }
-@media(min-width:1120px) {
-  .app:has(.live-tools) .review-desk { margin-left: min(324px,26vw); }
+@media(min-width:981px) {
+  .app:has(.live-tools:not([data-minimized])) .review-desk { margin-left: 324px; }
 }
