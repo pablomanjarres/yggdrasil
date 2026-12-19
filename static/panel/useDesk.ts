@@ -19,6 +19,8 @@ export function useDesk() {
   const [page, setPage] = useState<'home' | 'tools' | 'bench'>(hosted ? 'home' : 'bench');
   const [tool, setTool] = useState<Tool>();
   const [shortcut, selectShortcut] = useState('');
+  const [surface, setSurface] = useState<'files' | 'changes' | 'terminal' | 'jira' | null>(null);
+  const attach = useRef<((title: string, text: string) => void) | null>(null);
   const [thread, setThread] = useState(0);
   const [interfaceFirst, setInterfaceFirst] = useState(false);
   function configure(t: Tool, appearance = false) {
@@ -75,7 +77,7 @@ export function useDesk() {
   }
   function switchProfile(next: string) {
     if (next !== profile) {
-      setReady(false); selectShortcut(''); setProfile(next); setActive(''); setQuery(''); setTool(undefined); setData(undefined);
+      setReady(false); setSurface(null); selectShortcut(''); setProfile(next); setActive(''); setQuery(''); setTool(undefined); setData(undefined);
       setSnapshot({ workspace: defaultWorkspace(), revision: 0 }); setDraft(null);
     }
     setPanel(null); setNotice(undefined);
@@ -122,7 +124,7 @@ export function useDesk() {
     await openRovo(prompt + (key ? ' Current Jira issue ' + key + '.' : ''));
     setNotice({ text: 'Refresh after Rovo creates a draft to review the change.' });
   });
-  return { profile, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
+  return { profile, surface, setSurface, attach, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
     data, key, detail, setDetail, active, setActive, editing, setEditing, notice, setNotice,
     busy, ready, locked, dark, setDark, refresh, preview, startTool, edit, apply, discard, undo, ask, create, tool, configure, interfaceFirst, shortcut, selectShortcut,
     thread, newThread: () => { selectShortcut(''); setThread(n => n + 1); setPage('bench'); } };
