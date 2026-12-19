@@ -28,7 +28,7 @@ header { display: flex; align-items: center; gap: 12px; height: 68px; padding: 0
 .context strong { font-weight: 500; white-space: nowrap; }
 .context span { color: var(--muted); font-size: 14px; }
 .context span:before { content: '/'; color: var(--edge); margin-right: 10px; }
-.context .lucide { width: 14px; color: var(--muted); }
+.context .glyph { width: 14px; color: var(--muted); }
 .sample { white-space: nowrap; color: var(--muted); font-size: 12px; gap: 6px; padding: 5px 9px;
   border-radius: 20px; border: 1px solid var(--border); }
 .sample svg { width: 13px; height: 13px; }

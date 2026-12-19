@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Markdown from 'markdown-to-jsx';
-import { Clipboard, Check, ArrowUpRight, LoaderCircle, RotateCcw } from 'lucide-react';
+import { CopyIcon, CheckIcon, ArrowUpRightIcon, CircleNotchIcon, ArrowBendDownLeftIcon } from '@phosphor-icons/react';
 import type { Tool } from '../../../src/core/tools';
 import { Trace } from './Trace';
 import type { useThread } from './useThread';
@@ -18,8 +18,8 @@ function Reply({ text, use }: { text: string; use: () => void }) {
         const block = e.currentTarget.parentElement?.previousElementSibling;
         try { await navigator.clipboard.writeText(text); set(true); }
         catch { if (block) window.getSelection()?.selectAllChildren(block); }
-      }}>{copied ? <Check/> : <Clipboard/>}{copied ? 'Copied' : 'Copy'}</button>
-      <button className="small" onClick={use}><RotateCcw/>Use as input</button>
+      }}>{copied ? <CheckIcon/> : <CopyIcon/>}{copied ? 'Copied' : 'Copy'}</button>
+      <button className="small" onClick={use}><ArrowBendDownLeftIcon/>Use as input</button>
     </div>
   </>;
 }
@@ -39,10 +39,10 @@ export function Thread({ session, tools, reuse, refine }: {
         {turn.revision !== undefined && <p className="mode-note">Change requested from v{turn.revision}</p>}
         {tool && offer && <button className="offer" disabled={session.busy}
           onClick={() => session.send(offer.source,[tool],'Run ' + tool.name + ' on this reply')}>
-          Run {tool.name} on the previous reply <ArrowUpRight/></button>}
+          Run {tool.name} on the previous reply <ArrowUpRightIcon/></button>}
         {turn.results?.map(row => <Trace key={row.tool.id} row={row} reuse={reuse} refine={() => refine(row.tool)}/>)}
       </div>;
     })}
-    {session.pending && <p className="thinking"><LoaderCircle className="animate-spin"/>{session.pending}…</p>}
+    {session.pending && <p className="thinking"><CircleNotchIcon className="animate-spin"/>{session.pending}…</p>}
   </div>;
 }

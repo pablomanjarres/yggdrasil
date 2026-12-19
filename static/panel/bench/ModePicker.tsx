@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, CodeXml, Compass, PenLine, Pencil, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { RocketLaunchIcon, CheckIcon, CaretDownIcon, CodeIcon, CompassIcon, PenNibIcon, PencilIcon, PlusIcon, SlidersHorizontalIcon, XIcon } from '@phosphor-icons/react';
 import type { Tool } from '../../../src/core/tools';
 import { Badge } from './Appearance';
 import { focused, presets, type Mode } from './modes';
@@ -14,34 +14,34 @@ export function Modes({ selected, choose, custom, tools, save, disabled }: Props
   const [draft, setDraft] = useState<Mode>();
   const [editing, setEditing] = useState<Mode>();
   const all = [...presets,...custom];
-  const icons = [Compass,CodeXml,PenLine];
-  const Icon = icons[presets.indexOf(selected)] ?? SlidersHorizontal;
+  const icons = [CompassIcon,CodeIcon,PenNibIcon,RocketLaunchIcon];
+  const Icon = icons[presets.indexOf(selected)] ?? SlidersHorizontalIcon;
   const [confirm, setConfirm] = useState(false);
   function close() { modal.current?.close(); setDraft(undefined); setEditing(undefined); setConfirm(false); }
   const exists = all.some(m => m !== editing && m.name.toLowerCase() === draft?.name.trim().toLowerCase());
   useEffect(() => { if (disabled) modal.current?.close(); }, [disabled]);
   return <>
     <button type="button" disabled={disabled} className="mode" aria-label={'Mode: ' + selected.name}
-      onClick={() => modal.current?.showModal()}><Icon/><span>{selected.name}</span><ChevronDown/></button>
+      onClick={() => modal.current?.showModal()}><Icon/><span>{selected.name}</span><CaretDownIcon/></button>
     <dialog ref={modal} aria-label="Modes" onCancel={close} onClick={e => { if (e.target === modal.current) close(); }}>
       <div className="panel mode-panel">
         <div className="section-heading"><h2>{draft ? editing ? 'Edit mode' : 'New mode' : 'Choose a mode'}</h2>
-          <button type="button" aria-label="Close modes" className="icon" onClick={close}><X/></button></div>
+          <button type="button" aria-label="Close modes" className="icon" onClick={close}><XIcon/></button></div>
         {!draft ? <>
           {all.map((m,i) => {
-            const Symbol = icons[i] ?? SlidersHorizontal;
+            const Symbol = icons[i] ?? SlidersHorizontalIcon;
             return <div key={m.name} className="face">
               <button type="button" className="option" aria-label={'Switch to ' + m.name} onClick={() => { choose(m); close(); }}>
-                <Symbol/><span><strong>{m.name}</strong>
+                <Symbol size={22} weight="duotone"/><span><strong>{m.name}</strong>
                   <small>{m.instruction || 'Open conversation with all your plugins.'}</small></span>
-                {m === selected && <Check/>}</button>
+                {m === selected && <CheckIcon/>}</button>
               {m.ids && <button className="icon" type="button" aria-label={'Edit ' + m.name}
-                onClick={() => { setEditing(m); setDraft(m); }}><Pencil/></button>}
+                onClick={() => { setEditing(m); setDraft(m); }}><PencilIcon/></button>}
             </div>;
           })}
           <footer><button className="primary" type="button" onClick={() =>
             setDraft({ name: '', instruction: '', ids: focused(tools,selected).filter(t=>t.enabled).map(t=>t.id) })}>
-            <Plus/>New mode</button></footer>
+            <PlusIcon/>New mode</button></footer>
         </> : <>
           <label>Mode name<input maxLength={32} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })}/></label>
           {exists && <p role="alert">Choose a unique name.</p>}

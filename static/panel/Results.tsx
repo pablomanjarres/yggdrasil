@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Circle, CircleCheck, CircleDashed, CircleDot, Filter, Link2,
-  PencilLine, RefreshCw, UserRound, X } from 'lucide-react';
+import { ArrowClockwiseIcon, ArrowDownLeftIcon, ArrowUpRightIcon, CheckCircleIcon, CircleDashedIcon, CircleHalfIcon,
+  CircleIcon, FunnelSimpleIcon, LinkSimpleIcon, PencilSimpleLineIcon, UserIcon, XIcon } from '@phosphor-icons/react';
 import { evaluate, type Fact, type Plugin, type Row } from '../../src/core';
 import { runnablePlugin } from '../../src/store';
 import { directions } from './rules';
@@ -8,18 +8,18 @@ import type { Desk } from './useDesk';
 
 function Owner({ name }: { name?: string | null }) {
   return <span title={name === null ? 'Unassigned' : name ?? 'Unknown'} aria-label={name === null ? 'Unassigned' : name ?? 'Unknown'} className={'owner' + (name ? ' assigned' : '')}>
-    {name ? name[0] : <UserRound/>}
+    {name ? name[0] : <UserIcon/>}
   </span>;
 }
 
 function Status({ fact }: { fact: Fact }) {
-  const Icons = { new: Circle, indeterminate: CircleDot, done: CircleCheck };
-  const Icon = Icons[fact.statusCategory as keyof typeof Icons] ?? CircleDashed;
-  return <span className="status" data-state={fact.statusCategory}><Icon/>{fact.status || 'Unknown'}</span>;
+  const Icons = { new: CircleIcon, indeterminate: CircleHalfIcon, done: CheckCircleIcon };
+  const Icon = Icons[fact.statusCategory as keyof typeof Icons] ?? CircleDashedIcon;
+  return <span className="status" data-state={fact.statusCategory}><Icon weight={fact.statusCategory === 'done' ? 'fill' : 'bold'}/>{fact.status || 'Unknown'}</span>;
 }
 
 export function Details({ d, fact }: { d: Desk; fact: Fact }) {
-  const Icon = fact.direction === 'blocks' ? ArrowUpRight : fact.direction === 'blockedBy' ? ArrowDownRight : Link2;
+  const Icon = fact.direction === 'blocks' ? ArrowUpRightIcon : fact.direction === 'blockedBy' ? ArrowDownLeftIcon : LinkSimpleIcon;
   return <button className="line" onClick={() => { d.setDetail(fact); d.setPanel('detail'); }}>
     <span className="issueKey">{fact.key}</span>
     <span className="summary">{fact.summary || 'Details unavailable'}</span>
@@ -66,17 +66,17 @@ export function Results({ d }: { d: Desk }) {
     <div className="section-heading">
       <h2 id="results" tabIndex={-1}>{tool?.name ?? 'Linked issues'} <span className="count">{count}</span></h2>
       <div className="grow"/>
-      {tool ? <button className="small" onClick={() => d.edit(tool)}><PencilLine/>Refine</button> :
-        <label className="filter"><Filter/>{filter === 'any' ? 'Filter' : directions[filter as Fact['direction']]}
+      {tool ? <button className="small" onClick={() => d.edit(tool)}><PencilSimpleLineIcon/>Refine</button> :
+        <label className="filter"><FunnelSimpleIcon/>{filter === 'any' ? 'Filter' : directions[filter as Fact['direction']]}
           <select value={filter} aria-label="Filter links" onChange={e => setFilter(e.target.value)}>
             <option value="any">All links</option>
             {Object.entries(directions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>}
       <button className="icon" title="Refresh" aria-label="Refresh" onClick={() => d.refresh()} disabled={d.busy}>
-        <RefreshCw className={d.busy ? 'animate-spin' : ''}/>
+        <ArrowClockwiseIcon className={d.busy ? 'glyph animate-spin' : 'glyph'}/>
       </button>
-      {tool && <button className="icon" aria-label="Show all links" onClick={() => d.setActive('')}><X/></button>}
+      {tool && <button className="icon" aria-label="Show all links" onClick={() => d.setActive('')}><XIcon/></button>}
     </div>
     {tool ? <Matches key={tool.id} d={d} plugin={tool}/> : <>
       {d.data?.partial && <p className="hint">Some linked issues couldn’t be checked. <button onClick={() => d.refresh()}>Try again</button></p>}

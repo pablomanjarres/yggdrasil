@@ -1,21 +1,24 @@
-import { Bug, FileText, GitBranch, Gauge, MessageCircle, CodeXml, Check, Sparkles, Zap } from 'lucide-react';
+import { BugIcon, FileTextIcon, GitBranchIcon, GaugeIcon, ChatCircleTextIcon, CodeIcon, CheckIcon,
+  SparkleIcon, LightningIcon, TextAlignLeftIcon, CheckCircleIcon } from '@phosphor-icons/react';
+import { ProductMark } from '../ProductMark';
 import type { Tool, ToolUI } from '../../../src/core/tools';
 import { Options } from '../Options';
 import { appearance } from './layout';
 
 const marks = {
-  linkedin: 'in', pangram: 'P', type: 'Aa', sparkles: Sparkles, code: CodeXml, branch: GitBranch,
-  gauge: Gauge, check: Check, file: FileText, zap: Zap, bug: Bug, message: MessageCircle,
-};
+  linkedin: () => <ProductMark product="linkedin"/>, pangram: () => <ProductMark product="pangram"/>,
+  type: TextAlignLeftIcon, sparkles: SparkleIcon, code: CodeIcon, branch: GitBranchIcon,
+  gauge: GaugeIcon, check: CheckCircleIcon, file: FileTextIcon, zap: LightningIcon, bug: BugIcon, message: ChatCircleTextIcon,
+} satisfies Record<ToolUI['icon'], unknown>;
 
 function Mark({ icon }: { icon: ToolUI['icon'] }) {
   const Icon = marks[icon];
-  return typeof Icon === 'string' ? <b data-icon={icon}>{Icon}</b> : <Icon/>;
+  return <Icon weight="bold"/>;
 }
 
 export function Badge({ t }: { t: Tool }) {
   const ui = appearance(t);
-  return <span className="badge" data-tint={ui.color} aria-hidden="true"><Mark icon={ui.icon}/></span>;
+  return <span className="badge" data-icon={ui.icon} data-tint={ui.color} aria-hidden="true"><Mark icon={ui.icon}/></span>;
 }
 
 export function Appearance({ t, set }: { t: Tool; set: (next: Tool) => void }) {
@@ -31,7 +34,7 @@ export function Appearance({ t, set }: { t: Tool; set: (next: Tool) => void }) {
     <fieldset><legend>Color</legend><div className="swatches">
       {(['pine','blue','plum','amber','slate'] as const).map(color =>
         <button key={color} aria-label={color + ' color'} title={color} data-tint={color}
-          aria-pressed={ui.color === color} onClick={() => patch({ color })}>{ui.color === color && <Check/>}</button>)}
+          aria-pressed={ui.color === color} onClick={() => patch({ color })}>{ui.color === color && <CheckIcon weight="bold"/>}</button>)}
     </div></fieldset>
     <Options label="Floating widget" value={ui.widget} choices={{ none: 'Hidden', compact: 'Compact', wide: 'Expanded' }}
       select={widget => patch({ widget })}/>

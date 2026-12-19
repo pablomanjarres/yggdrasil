@@ -1,4 +1,4 @@
-import { Check, Clipboard, LoaderCircle, RotateCcw } from 'lucide-react';
+import { CheckIcon, CopyIcon, CircleNotchIcon, ArrowBendDownLeftIcon } from '@phosphor-icons/react';
 import { useId, useState } from 'react';
 import { words, type Result } from './engine';
 import { Badge } from './Appearance';
@@ -23,7 +23,7 @@ export function Trace({ row, reuse, refine }: { row: Result; reuse: (text: strin
   return <article className="trace">
     <div className="section-heading">
       <Badge t={tool}/><strong>{tool.name}</strong><div className="grow"/>
-      {pending ? <LoaderCircle className="animate-spin"/> : error ? <span>Stopped</span> : row.skipped ? <span>Skipped</span> :
+      {pending ? <CircleNotchIcon className="animate-spin"/> : error ? <span>Stopped</span> : row.skipped ? <span>Skipped</span> :
         <button onClick={refine} className="small">Refine</button>}
     </div>
     {row.skipped && <p>{row.skipped}</p>}
@@ -33,11 +33,11 @@ export function Trace({ row, reuse, refine }: { row: Result; reuse: (text: strin
       <div className="flex flex-wrap items-center gap-2">
         <small>{words(output)} words</small>
         <div className="grow"/>
-        <button className="small" onClick={() => reuse(output)}><RotateCcw/>Use as input</button>
+        <button className="small" onClick={() => reuse(output)}><ArrowBendDownLeftIcon/>Use as input</button>
         <button className="small" onClick={async () => {
           try { await navigator.clipboard.writeText(output); setCopied(true); }
           catch { window.getSelection()?.selectAllChildren(document.getElementById(outputId)!); }
-        }}>{copied ? <Check/> : <Clipboard/>}{copied ? 'Copied' : 'Copy'}</button>
+        }}>{copied ? <CheckIcon/> : <CopyIcon/>}{copied ? 'Copied' : 'Copy'}</button>
       </div>
     </>}
     {count !== undefined && tool.kind === 'length' && <>

@@ -3,6 +3,8 @@ import { isAbsolute } from 'node:path';
 import { Validator } from '@cfworker/json-schema';
 import schema from '../plugins/personal-tool.schema.json' with { type: 'json' };
 import { scan, scores } from './pangram.mjs';
+import { project } from './project.mjs';
+import { runCheck } from './checks.mjs';
 import { chat } from './chat.mjs';
 import { generate, plan } from './model.mjs';
 
@@ -60,6 +62,8 @@ export async function api(path, body, signal) {
   const file = process.env.PANGRAM_RUNNER;
   const runner = !!file && isAbsolute(file);
   if (path === '/api/status') return { model: !!key, pangram: !!detector || runner };
+  if (path === '/api/project') return project(body, signal);
+  if (path === '/api/check') return runCheck(body?.name, signal);
   const text = path === '/api/chat' && Array.isArray(body?.messages) ? body.messages.at(-1)?.content : body?.text;
   if (typeof text !== 'string' || !text.trim() || text.length > 12000) reject('Enter 1 to 12,000 characters.');
   if (active >= 3) reject('Wait for a running tool to finish.');

@@ -38,12 +38,21 @@ pnpm dev
 
 Open [Yggdrasil](http://127.0.0.1:3147). For a local production build, run `pnpm build` followed by `pnpm start`. The server listens on the loopback address only.
 
-Choose **General**, **Code review** or **Writing** in the composer. A mode changes Claude’s instructions and the available tools while keeping the conversation. Use **New mode** to save your own instructions and plugin selection. The tool panel floats above the conversation. Drag its handle to move it or double-click to reset. On small screens, open **Tools** first.
+Choose **General**, **Code review**, **Release review** or **Writing** in the composer. A mode changes Claude’s instructions and the available tools while keeping the conversation. Use **New mode** to save your own instructions and plugin selection. The tool panel floats above the conversation. Drag its handle to move it or double-click to reset. On small screens, open **Tools** first.
 
 1. **Load example** and run **Text length** by itself. Run it twice to see a suggestion to pin the plugin. The suggestion uses the last two runs in this tab.
 2. Open the plugin’s **Interface** tab to pick an icon, color, widget size and sidebar shortcut. Select **Customize** to move or hide widgets independently of execution order.
 3. Use **Add plugin** to make a new skill. With Claude connected, try “Add a wide release notes widget with a branch icon. Pin it and run it only when I click it.” Preview the change and choose **Apply to me**. Use **Undo change** to restore the prior revision.
 4. The **+** menu lets you select a plugin or **Run workflow**. A workflow passes a draft through each enabled step in order. A skill or reply replaces the working text. Counters and scans measure it. Manual-only plugins run on demand. The LinkedIn plugin drafts a reply to pasted text. Nothing is posted.
+
+### Review a change
+
+1. Open **Files** in a Git checkout. Find a tracked source file or document and select the lines that matter. Edits stay in this tab. Switching profiles or reloading clears them.
+2. Open **Changes** to compare a draft with its committed version. **Save patch** exports a unified diff. **Attach diff** puts it in the composer for review. The underlying checkout stays untouched.
+3. Open **Terminal** and type `help`. File commands and `git status` use the tab’s drafts over committed files. **test** and **typecheck** run Vitest and TypeScript on the installed checkout, so they cannot validate unsaved drafts. Use a trusted checkout. The terminal accepts a fixed command set.
+4. Choose **Release review**, open **Jira** and attach the sample blocker brief. Add any relevant command output and ask which blockers still need an owner. Review the full message before sending code or other material to a provider.
+
+The local server reads selected text formats up to 128 KB from Git. It skips hidden files, symlinks and common credential paths. Masking is best effort. **Changes** lists tracked checkout changes by name only. The editor and terminal are local features.
 
 ### Connect local providers
 

@@ -1,3 +1,5 @@
+import { Project } from '../project/Project';
+import { Release } from '../Release';
 import { Composer } from '../Composer';
 import { Library } from '../Library';
 import { Panels } from '../Panels';
@@ -11,10 +13,14 @@ export default function Dashboard() {
   const d = useDesk();
   if (!d.ready) return <div className="loading" role="status">Opening workspace…</div>;
   return <Shell d={d}>
-    {!hosted && <Workbench d={d} key={d.profile + d.thread}/>}
+    {!hosted && <div className={d.surface ? 'bench-wrap split' : 'bench-wrap'} hidden={d.page !== 'bench'}>
+      <Workbench d={d} key={d.profile + d.thread}/>
+      <Project d={d} key={d.profile}/>
+    </div>}
     {d.page !== 'bench' && <div className="content">
       {d.page === 'tools' ? <Library d={d}/> : <>
         <Composer d={d}/>
+        <Release d={d}/>
         {d.data ? <Results d={d}/> : <button className="primary" onClick={() => d.setPanel('issue')}>Select issue</button>}
       </>}
     </div>}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowDown, GripHorizontal, LayoutDashboard, LoaderCircle, Minus, Play, Plus, Settings2, Wrench, X } from 'lucide-react';
+import { ArrowUpIcon, ArrowDownIcon, DotsSixIcon, SquaresFourIcon, CircleNotchIcon, MinusIcon, PlayIcon, PlusIcon, SlidersHorizontalIcon, GearSixIcon, ToolboxIcon, XIcon } from '@phosphor-icons/react';
 import type { Tool } from '../../../src/core/tools';
 import { Badge } from './Appearance';
 import { appearance, moveWidget, widgets } from './layout';
@@ -11,7 +11,7 @@ type Props = {
 };
 
 function Readout({ tool, input, row }: { tool: Tool; input: string; row?: Result }) {
-  if (row?.pending) return <LoaderCircle className="animate-spin"/>;
+  if (row?.pending) return <CircleNotchIcon className="animate-spin"/>;
   if (row?.error || row?.skipped) return <small>{row.skipped ? 'Skipped' : 'Stopped'}</small>;
   if (tool.kind === 'length') {
     const count = row?.count ?? (tool.unit === 'words' ? words(input) : Array.from(input).length);
@@ -51,7 +51,7 @@ export function Widgets({ tools, input, latest, busy, run, edit, choose, add, cu
     return () => observer.disconnect();
   }, [open]);
   if (!open) return <button className="float-toggle" aria-label="Show tools" onClick={() => show(true)}>
-    <Wrench/>Tools</button>;
+    <ToolboxIcon weight="duotone"/>Tools</button>;
   return <div ref={box} className="floating" role="region" aria-label="Floating tools"
     style={point ? { left: point.x, top: point.y, right: 'auto' } : undefined}>
     <div className="float-bar">
@@ -71,10 +71,10 @@ export function Widgets({ tools, input, latest, busy, run, edit, choose, add, cu
           const rect = box.current!.getBoundingClientRect();
           position(rect.left + (e.key === 'ArrowLeft' ? -24 : e.key === 'ArrowRight' ? 24 : 0),
             rect.top + (e.key === 'ArrowUp' ? -24 : e.key === 'ArrowDown' ? 24 : 0));
-        }}><GripHorizontal/>Tools</button>
-      <button className="icon" title="Add plugin" aria-label="Add plugin" onClick={add}><Plus/></button>
-      <button className="icon" title="Customize" aria-label="Customize" onClick={customize}><Settings2/></button>
-      <button className="icon" title="Hide tools" aria-label="Hide tools" onClick={() => { move(undefined); show(false); }}><Minus/></button>
+        }}><DotsSixIcon/>Tools</button>
+      <button className="icon" title="Add plugin" aria-label="Add plugin" onClick={add}><PlusIcon/></button>
+      <button className="icon" title="Customize" aria-label="Customize" onClick={customize}><SlidersHorizontalIcon/></button>
+      <button className="icon" title="Hide tools" aria-label="Hide tools" onClick={() => { move(undefined); show(false); }}><MinusIcon/></button>
     </div>
     {shown.map(t => {
       const row = latest.find(r=>r.tool.id===t.id);
@@ -88,9 +88,9 @@ export function Widgets({ tools, input, latest, busy, run, edit, choose, add, cu
             choose(t); if (window.innerWidth <= 970) show(false);
           }} disabled={busy}><Badge t={t}/><strong>{t.name}</strong></button>
           {(!row?.scores || t.kind !== 'pangram') && <Readout tool={t} input={input} row={row}/>}
-          <button className="icon" title="Edit plugin" aria-label={'Edit ' + t.name + ' widget'} onClick={() => edit(t)} disabled={busy}><Settings2/></button>
+          <button className="icon" title="Edit plugin" aria-label={'Edit ' + t.name + ' widget'} onClick={() => edit(t)} disabled={busy}><GearSixIcon/></button>
           <button className="icon" title="Run on draft or last reply" aria-label={'Run ' + t.name + ' widget'}
-            disabled={busy} onClick={() => { run(t); if (window.innerWidth <= 970) show(false); }}><Play/></button>
+            disabled={busy} onClick={() => { run(t); if (window.innerWidth <= 970) show(false); }}><PlayIcon weight="fill"/></button>
         </div>
         {row?.scores && <Readout tool={t} input={input} row={row}/>}
         {detail && <p className="widget-detail">{detail}</p>}
@@ -110,13 +110,13 @@ export function Layout({ tools, update, edit }: {
       <div className={'tile ' + appearance(t).widget} key={t.id}>
         <button className="widget-name" onClick={() => edit(t)}><Badge t={t}/><strong>{t.name}</strong></button>
         <div className="face">
-          <button className="icon" aria-label={'Move ' + t.name + ' up'} disabled={!i} onClick={() => update(moveWidget(tools,t.id,-1))}><ArrowUp/></button>
-          <button className="icon" aria-label={'Move ' + t.name + ' down'} disabled={i === list.length - 1} onClick={() => update(moveWidget(tools,t.id,1))}><ArrowDown/></button>
+          <button className="icon" aria-label={'Move ' + t.name + ' up'} disabled={!i} onClick={() => update(moveWidget(tools,t.id,-1))}><ArrowUpIcon weight="bold"/></button>
+          <button className="icon" aria-label={'Move ' + t.name + ' down'} disabled={i === list.length - 1} onClick={() => update(moveWidget(tools,t.id,1))}><ArrowDownIcon/></button>
           <button className="icon" aria-label={'Hide ' + t.name + ' widget'}
-            onClick={() => update(tools.map(p => p === t ? { ...p, ui: { ...appearance(p), widget: 'none' } } : p))}><X/></button>
+            onClick={() => update(tools.map(p => p === t ? { ...p, ui: { ...appearance(p), widget: 'none' } } : p))}><XIcon/></button>
         </div>
       </div>)}</div>
     {tools.filter(t => !list.includes(t)).map(t => <button key={t.id} className="option" onClick={() => edit(t)}>
-      <Badge t={t}/>{t.name}<small>{t.enabled ? 'Hidden' : 'Disabled'}</small><LayoutDashboard/></button>)}
+      <Badge t={t}/>{t.name}<small>{t.enabled ? 'Hidden' : 'Disabled'}</small><SquaresFourIcon/></button>)}
   </>;
 }

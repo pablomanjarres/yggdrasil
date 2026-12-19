@@ -3,18 +3,20 @@
 [data-tint=plum] { --tint: #80558f; }
 [data-tint=amber] { --tint: #a66a23; }
 [data-tint=slate] { --tint: #536674; }
-.badge, .swatches button { background: var(--tint); color: white; }
-[data-icon=linkedin] { font: bold 21px/1 Arial,sans-serif; letter-spacing: -.04em; }
-[data-icon=type] { font: 16px/1 'IBM Plex Serif',serif; }
-[data-icon=pangram] { font: italic 22px/1 'IBM Plex Serif',serif; }
-.badge svg { color: inherit; width: 18px; height: 18px; }
-nav .badge { height: 19px; width: 19px; border-radius: 5px; }
-nav .badge b { font-size: 12px; }
-nav .badge svg { color: white; width: 13px; height: 13px; }
-
-.badge { display: inline-grid; place-items: center; font-weight: 600; border-radius: 6px; height: 23px; width: 23px; flex-shrink: 0; }
-.badge svg, .badge .lucide { width: 15px; height: 15px; color: white; }
-.badge b { font-size: 14px; }
+.product-mark { flex-shrink: 0; width: 19px; height: 19px; object-fit: contain; }
+.product-mark[data-product=linkedin] { background: white; border-radius: 13%; }
+.usage .product-mark { display: inline-block; vertical-align: -3px; height: 15px; width: 15px; margin-right: 5px; }
+.badge { display: inline-grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0;
+  color: var(--tint); border-radius: 7px; background: color-mix(in srgb, var(--tint) 12%, var(--panel)); }
+.dark .badge { color: color-mix(in srgb, var(--tint) 48%, white); background: color-mix(in srgb, var(--tint) 32%, var(--panel)); }
+.badge:is([data-icon=linkedin],[data-icon=pangram]) { background: transparent; }
+.badge .product-mark { height: 21px; width: 21px; }
+.badge [data-product=pangram] { width: 24px; height: 24px; }
+.badge .glyph, nav button .badge .glyph, .option .badge .glyph { width: 17px; height: 17px; color: inherit; margin: 0; }
+nav .badge { width: 20px; height: 20px; border-radius: 5px; }
+nav .badge .product-mark { width: 18px; height: 18px; }
+.swatches button { background: var(--tint); color: white; }
+.marks [data-product] { width: 21px; height: 21px; }
 .face, .widget-name, .float-bar { display: flex; align-items: center; min-width: 0; gap: 8px; }
 .widget-name { flex: 1; text-align: left; }
 .widget-name strong { font-weight: 500; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
@@ -26,8 +28,8 @@ nav .badge svg { color: white; width: 13px; height: 13px; }
 .float-bar { padding: 0 2px 8px 5px; border-bottom: 1px solid var(--border); margin-bottom: 5px; gap: 3px; }
 .handle { flex: 1; cursor: grab; touch-action: none; color: var(--muted); font-size: 13px; padding: 4px; user-select: none; }
 .handle:active { cursor: grabbing; }
-.floating .icon { width: 24px; height: 25px; }
-.floating .icon svg { width: 15px; height: 15px; }
+.floating .icon { width: 26px; height: 26px; }
+.floating .icon svg { width: 16px; height: 16px; }
 .widget-row { border-radius: 9px; padding: 7px 3px 7px 6px; }
 .widget-row:hover { background: var(--rail); }
 .widget-row .face { gap: 3px; }
@@ -62,3 +64,9 @@ nav .badge svg { color: white; width: 13px; height: 13px; }
   .miniature.tiles { grid-template-columns: minmax(0,1fr); }
   .float-toggle { padding: 7px 8px; gap: 4px; font-size: 12px; }
 }
+.floating .widget-name { gap: 10px; }
+.widget-row .icon:last-child .glyph { width: 14px; height: 14px; }
+.widget-row .icon:disabled { opacity: .4; }
+.floating .handle { font-weight: 500; }
+.widget-row.detailed { background: var(--rail); margin-block: 3px; }
+.widget-detail { padding-left: 34px; }

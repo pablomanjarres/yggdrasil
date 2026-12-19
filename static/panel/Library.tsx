@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowUp, Box, Check, Copy, Eye, EyeOff, Pencil, Play, Plus, Share2 } from 'lucide-react';
+import { CheckIcon, CopyIcon, EyeIcon, EyeSlashIcon, PencilSimpleIcon, PlayIcon, PlusIcon, PushPinIcon, PuzzlePieceIcon,
+  ShareNetworkIcon } from '@phosphor-icons/react';
 import { parsePlugin } from '../../src/core';
 import { defaultWorkspace, enabledPlugins } from '../../src/store';
 import { copyForInstall, describe, orderOf, share, toggle } from './rules';
@@ -14,7 +15,7 @@ export function Library({ d }: { d: Desk }) {
   const order = orderOf(w);
   return <section className="library">
     <div className="section-heading"><h1>My tools</h1><div className="grow"/>
-      <button className="primary" onClick={() => d.edit()}><Plus/>New tool</button>
+      <button className="primary" onClick={() => d.edit()}><PlusIcon/>New tool</button>
     </div>
     <p>Personal workspace · v{d.revision}</p>
     {!order.length && <p className="empty">Preview a tool and choose Apply to me to save it here.</p>}
@@ -22,18 +23,18 @@ export function Library({ d }: { d: Desk }) {
       const p = w.plugins.find(plugin => plugin.id === id)!;
       const hidden = w.hidden.includes(id), disabled = w.disabled.includes(id);
       return <article key={id}>
-        <h2><Box/>{p.name} <small>v{p.version}</small></h2>
+        <h2><PuzzlePieceIcon weight="duotone"/>{p.name} <small>v{p.version}</small></h2>
         <p>{describe(p)} · {p.view} {hidden && '· Hidden'} {disabled && '· Disabled'}</p>
         <div className="actions">
-          {!disabled && <button onClick={() => d.refresh(d.key, p.id)}><Play/>Run</button>}
-          <button onClick={() => d.edit(p)}><Pencil/>Refine</button>
+          {!disabled && <button onClick={() => d.refresh(d.key, p.id)}><PlayIcon weight="fill"/>Run</button>}
+          <button onClick={() => d.edit(p)}><PencilSimpleIcon/>Refine</button>
           {i > 0 && <button onClick={() => d.preview({ ...w, order: [id, ...order.filter(x => x !== id)] })}>
-            <ArrowUp/>Pin first</button>}
+            <PushPinIcon/>Pin first</button>}
           <button onClick={() => d.preview({ ...w, hidden: toggle(w.hidden, id) })}>
-            {hidden ? <Eye/> : <EyeOff/>}{hidden ? 'Show' : 'Hide'}</button>
+            {hidden ? <EyeIcon/> : <EyeSlashIcon/>}{hidden ? 'Show' : 'Hide'}</button>
           <button onClick={() => d.preview({ ...w, disabled: toggle(w.disabled, id) })}>
             {disabled ? 'Enable' : 'Disable'}</button>
-          <button onClick={() => { d.setEditing(p); d.setPanel('share'); }}><Share2/>Share a copy</button>
+          <button onClick={() => { d.setEditing(p); d.setPanel('share'); }}><ShareNetworkIcon/>Share a copy</button>
         </div>
       </article>;
     })}
@@ -67,7 +68,7 @@ export function Share({ d }: { d: Desk }) {
     <footer><button className="primary" onClick={async () => {
       try { await navigator.clipboard.writeText(content); setCopied(true); }
       catch { d.setNotice({ text: 'Select the definition above and copy it manually.' }); }
-    }}>{copied ? <Check/> : <Copy/>}{copied ? 'Copied' : 'Copy plugin'}</button></footer>
+    }}>{copied ? <CheckIcon/> : <CopyIcon/>}{copied ? 'Copied' : 'Copy plugin'}</button></footer>
   </>;
 }
 
