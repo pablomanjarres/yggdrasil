@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Fact, Plugin } from '../../src/core';
+import type { Tool } from '../../src/core/tools';
 import type { JiraReadResult } from '../../src/jira';
 import { defaultWorkspace, type Draft, type Snapshot, type Workspace } from '../../src/store';
 import { initialContext, hosted, openRovo, session } from './host';
 import { changedRule, copyForInstall, saveRule } from './rules';
 
-type Panel = 'edit' | 'preview' | 'share' | 'settings' | 'profile' | 'issue' | 'detail' | 'help' | 'import';
+type Panel = 'edit' | 'preview' | 'share' | 'settings' | 'profile' | 'issue' | 'detail' | 'help' | 'import' | 'configure' | 'picker' | 'layout';
 type Notice = { text: string; error?: boolean };
 
 export function useDesk() {
@@ -15,7 +16,15 @@ export function useDesk() {
   const { workspace, revision } = snapshot;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [page, setPage] = useState<'home' | 'tools'>('home');
+  const [page, setPage] = useState<'home' | 'tools' | 'bench'>(hosted ? 'home' : 'bench');
+  const [tool, setTool] = useState<Tool>();
+  const [shortcut, selectShortcut] = useState('');
+  const [thread, setThread] = useState(0);
+  const [interfaceFirst, setInterfaceFirst] = useState(false);
+  function configure(t: Tool, appearance = false) {
+    setTool(t); setInterfaceFirst(appearance); setPanel('configure');
+  }
+  function create() { if (page === 'bench') setPanel('picker'); else edit(); }
   const [data, setData] = useState<JiraReadResult>();
   const [detail, setDetail] = useState<Fact>();
   const [active, setActive] = useState('');
@@ -66,7 +75,7 @@ export function useDesk() {
   }
   function switchProfile(next: string) {
     if (next !== profile) {
-      setReady(false); setProfile(next); setActive(''); setQuery(''); setPage('home'); setData(undefined);
+      setReady(false); selectShortcut(''); setProfile(next); setActive(''); setQuery(''); setTool(undefined); setData(undefined);
       setSnapshot({ workspace: defaultWorkspace(), revision: 0 }); setDraft(null);
     }
     setPanel(null); setNotice(undefined);
@@ -79,8 +88,9 @@ export function useDesk() {
     });
   }
   const preview = (next: Workspace) => perform(async () => {
-    if (!key) { setPanel('issue'); throw Error('Choose an issue to preview your change.'); }
-    const fresh = await host.read(key);
+    const personal = !hosted && (page === 'bench' || JSON.stringify(next.tools) !== JSON.stringify(workspace.tools));
+    if (!personal && !key) { setPanel('issue'); throw Error('Choose an issue to preview your change.'); }
+    const fresh = personal ? data : await host.read(key);
     const proposal = await host.preview(next, revision);
     setDraft(proposal); setData(fresh); setPanel('preview');
   });
@@ -94,6 +104,7 @@ export function useDesk() {
     const next = await host.apply(draft.id, draft.baseRevision);
     setSnapshot(next); setPanel(null); setDraft(null);
     if (plugin) { setActive(plugin.id); setPage('home'); }
+    else if (!hosted && JSON.stringify(workspace.tools) !== JSON.stringify(next.workspace.tools)) setPage('bench');
     setNotice({ text: plugin ? plugin.name + ' saved to your workspace.' : 'Workspace updated.' });
     requestAnimationFrame(() => document.getElementById('results')?.focus());
   });
@@ -113,7 +124,8 @@ export function useDesk() {
   });
   return { profile, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
     data, key, detail, setDetail, active, setActive, editing, setEditing, notice, setNotice,
-    busy, ready, locked, dark, setDark, refresh, preview, startTool, edit, apply, discard, undo, ask };
+    busy, ready, locked, dark, setDark, refresh, preview, startTool, edit, apply, discard, undo, ask, create, tool, configure, interfaceFirst, shortcut, selectShortcut,
+    thread, newThread: () => { selectShortcut(''); setThread(n => n + 1); setPage('bench'); } };
 }
 export type Desk = ReturnType<typeof useDesk>;
 
