@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 /** @typedef {import("node:http").IncomingMessage} Req */
 /** @typedef {import("node:http").ServerResponse} Res */
-/** @typedef {(pathname: string, body: unknown, signal: AbortSignal) => Promise<Record<string, unknown>>} Api */
+/** @typedef {(pathname: string, body: unknown, signal: AbortSignal, onDraft?: (text:string) => void) => Promise<Record<string, unknown>>} Api */
 /** @typedef {(req: Req, res: Res) => unknown} PageHandler */
 
 export const MAX_BODY = 64 * 1024;
@@ -73,12 +73,22 @@ async function handleApi(req, res, pathname, api, origin) {
   const body = await readJson(req);
   const controller = new AbortController();
   res.once("close", () => res.writableFinished || controller.abort());
+  const stream = pathname === "/api/chat" && req.headers.accept === "application/x-ndjson";
+  const line = (/** @type {unknown} */ data) => JSON.stringify(data) + "\n";
+  function preview(/** @type {string} */ draft) {
+    if (controller.signal.aborted) return;
+    if (!res.headersSent) res.writeHead(200, { ...NOSNIFF, "cache-control": "no-store", "content-type": "application/x-ndjson" });
+    res.write(line({ draft }));
+  }
   try {
-    const result = await api(pathname, body, controller.signal);
+    const result = stream ? await api(pathname, body, controller.signal, preview) : await api(pathname, body, controller.signal);
     if (!result || typeof result !== "object" || Array.isArray(result)) throw new Error("Invalid result");
-    if (!controller.signal.aborted) sendJson(res, 200, result);
+    if (res.headersSent) res.end(line({ result }));
+    else if (!controller.signal.aborted) sendJson(res, 200, result);
   } catch (error) {
-    if (!controller.signal.aborted) sendJson(res, 400, { error: publicMessage(error) });
+    const failure = { error: publicMessage(error) };
+    if (res.headersSent) res.end(line(failure));
+    else if (!controller.signal.aborted) sendJson(res, 400, failure);
   }
 }
 
