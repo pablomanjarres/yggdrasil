@@ -22,6 +22,13 @@ modules:
         Apply the requested color literally to .app and .app.dark with readable contrast. Never substitute an accent.
         For a black background keep the night palette with --paper:#000000, --brand:#b7e9b1 and --button:#0b302a.
         Preserve unrelated personal styles, structure and files.
+        For an owner chart with editable drafts use list-tools for the revision, then build-owner-chart.
+        side waiting means people waiting on this issue. side blockers means people blocking this issue.
+        For further customizations read the returned file with read-app-code and edit that file.
+        Custom tools receive waitingOnThis (open work waiting on this issue) and blockingThis (open issues blocking
+        this issue). Use these arrays directly. Never reverse them. Use inline textarea drafts with useState per
+        owner, never browser popups. For a fix simulation use afterFix.lastBlocker, afterFix.stillBlocked and
+        afterFix.unknown. These are visible links only. Never equate removing a blocker with release approval.
         For interactive tools with custom state, checkboxes or calculations, use tools/Name.tsx through the app code
         path. Build the behavior in code using the current issue and facts. Avoid static examples and Jira writes.
         Your edits change their interface, never the shared app, another person's workspace or any Jira issue.
@@ -67,11 +74,12 @@ modules:
         To run a tool, call run-tool with the tool id and the issue key. Report the count, each
         matching key with its listed fields, and any partial reasons.
       conversationStarters:
-        - Redesign my app with a dark theme and a new focus timer tool
+        - Build a chart of owners waiting on this issue with editable drafts
         - Build a release canvas with owners and a floating handoff count
         - Run Blocker owners on this ticket
         - Which tools do I have?
       actions:
+        - build-owner-chart
         - read-app-code
         - write-app-code
         - read-source
@@ -80,6 +88,22 @@ modules:
         - draft-change
         - run-tool
   action:
+    - key: build-owner-chart
+      name: Add a personal owner chart
+      function: owner-chart-fn
+      actionVerb: UPDATE
+      description: Add an interactive chart with inline draft updates to my app. Never sends messages or changes Jira issues.
+      inputs:
+        side:
+          title: Owners
+          type: string
+          required: true
+          description: Use waiting for owners waiting on this issue or blockers for owners blocking this issue.
+        baseRevision:
+          title: Current revision
+          type: integer
+          required: true
+          description: Current personal revision from list-tools.
     - key: read-app-code
       name: Read my app code
       function: read-app-code-fn
@@ -166,6 +190,8 @@ modules:
           required: false
           description: The Jira issue key to run on. Defaults to the issue the chat was opened from.
   function:
+    - key: owner-chart-fn
+      handler: index.buildOwnerChart
     - key: read-app-code-fn
       handler: index.readAppCode
     - key: write-app-code-fn

@@ -14,4 +14,5 @@ export const runTool = (payload: unknown, context: unknown) => actions.runTool(p
 export const readSource = (payload: unknown, context: unknown) => source.readSource(payload, context);
 export const writeSource = (payload: unknown, context: unknown) => source.writeSource(payload, context);
 export const readAppCode = (payload: unknown, context: unknown) => code.readAppCode(payload, context);
+export const buildOwnerChart = (payload: unknown, context: unknown) => code.buildOwnerChart(payload, context);
 export const writeAppCode = (payload: unknown, context: unknown) => code.writeAppCode(payload, context);

@@ -1,4 +1,5 @@
 import { readCode } from '../live/files';
+import { ownerChart } from '../live/chart';
 import { isRecord, principalAccount, RequestError, requireRevision } from '../resolvers/context';
 import { withCodeEdits, type Services } from '../resolvers/handlers';
 import type { Workspace } from '../store';
@@ -14,6 +15,7 @@ export type CodeWrite = {
 };
 
 export type CodeActions = {
+  buildOwnerChart(payload: unknown, context: unknown): Promise<CodeWrite>;
   readAppCode(payload: unknown, context: unknown): Promise<CodeRead>;
   writeAppCode(payload: unknown, context: unknown): Promise<CodeWrite>;
 };
@@ -61,6 +63,20 @@ function writeInputs(payload: unknown): { edits: unknown; baseRevision: number }
  */
 export function createCodeActions({ store }: Pick<Services, 'store'>): CodeActions {
   return {
+    async buildOwnerChart(payload, context) {
+      const account = principalAccount(context);
+      const side = isRecord(payload) ? payload.side : undefined;
+      if (!isRecord(payload) || (side !== 'waiting' && side !== 'blockers'))
+        throw new RequestError('invalid-input', 'Choose waiting or blockers.');
+      const baseRevision = requireRevision(payload, 'baseRevision');
+      const { workspace } = await store.current(account);
+      const chart = ownerChart(side, workspace.code);
+      const next = chart.existing ? workspace : withCodeEdits(workspace, chart.edits);
+      const saved = await store.commit(account, next, baseRevision);
+      return { revision: saved.revision, previousRevision: baseRevision, changed: saved.revision !== baseRevision,
+        files: [chart.path], next: chart.existing ? 'Chart already installed. Preserved your current code.' : SAVED };
+    },
+
     async readAppCode(payload, context) {
       const account = principalAccount(context);
       const path = optionalPath(payload);
