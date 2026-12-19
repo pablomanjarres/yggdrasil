@@ -24,7 +24,7 @@ export function CanvasButton({ studio, busy }: StudioProps) {
 
 export function Disclosure({ studio, connected }: { studio: Studio; connected: boolean }) {
   const { scan, pangram } = studio;
-  return <><ProductMark product="claude"/>Claude · Chat{studio.canvas && ' + draft'} in context
+  return <><ProductMark product="claude"/>Claude · Chat{studio.canvas && ' + draft + tab titles'} + Workspace.jsx
     {connected && pangram && !pangram.ui?.standalone && <> · <label title="When the agent adds Pangram, send generated draft text for scoring. Scans may use credits.">
       <input type="checkbox" checked={scan.auto} onChange={e => scan.setAuto(e.target.checked)}/> Pangram on drafts
     </label></>}

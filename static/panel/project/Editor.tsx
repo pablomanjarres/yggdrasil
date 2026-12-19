@@ -5,6 +5,10 @@ import { ArrowLeftIcon, ArrowUUpLeftIcon, DownloadSimpleIcon, FileCodeIcon, File
 import { request } from '../bench/engine';
 import type { Attach } from './Project';
 import type { Repo } from './terminal';
+import { LocalWrite } from './LocalWrite';
+import { FilePrompt } from './FilePrompt';
+
+const CLAUDE_ROOTS = /^(?:static\/panel|local|src)\//;
 
 type Edit = { base: string; text: string };
 export type Drafts = Record<string,Edit>;
@@ -85,6 +89,8 @@ export function Editor({ file, open, repo, drafts, edit, attach, compare }: Prop
           (selected ? ' · selection' : ''),selected || value)}><PaperclipIcon/>{selected ? 'Attach selection' : 'Attach to chat'}</button>
         {draft && <button className="small" onClick={() => edit(file,base,base)}><ArrowUUpLeftIcon/>Discard draft</button>}
       </div>
+      {CLAUDE_ROOTS.test(file) && <FilePrompt key={file} file={file} value={value} masked={!!masked}
+        apply={next => edit(file,base,next)}/>}
       <p className="project-note">{masked ? 'Sensitive values masked. Read only.' :
         'Draft only. Export a patch in Changes before reloading or switching profiles.'}</p>
     </>}
@@ -107,6 +113,7 @@ export function Changes({ drafts, snapshot, attach, open }: {
         <div className="project-actions">
           <button className="small" onClick={() => attach(path + ' · draft diff',diff)}><PaperclipIcon/>Attach diff</button>
           <button className="small" onClick={() => download(path,diff)}><DownloadSimpleIcon/>Save patch</button>
+          <LocalWrite path={path} draft={draft}/>
         </div></>}
       </div>;
     })}

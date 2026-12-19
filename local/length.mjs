@@ -4,7 +4,7 @@ export function wordGoal(request) {
   return goal && goal <= 1000 ? goal : null;
 }
 
-function size(blocks) {
+export function size(blocks) {
   return blocks.reduce((n,b) => b.kind === 'image' ? n : n + (b.value.match(/\S+/gu)?.length ?? 0), 0);
 }
 

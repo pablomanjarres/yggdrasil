@@ -13,6 +13,8 @@ export type Workspace = {
   density: Density;
   accent: Accent;
   tools?: Tool[];
+  /** The personal Workspace.jsx program. A missing source means the default program. */
+  source?: string;
 };
 
 export type Snapshot = { revision: number; workspace: Workspace };
@@ -48,6 +50,7 @@ export type StoreErrorCode =
   | 'conflict'
   | 'nothing-to-undo'
   | 'history-full'
+  | 'draft-pending'
   | 'corrupt';
 
 export class StoreError extends Error {
@@ -76,4 +79,9 @@ export interface Store {
   discard(account: string, draftId: string): Promise<void>;
   apply(account: string, draftId: string, baseRevision: number): Promise<Snapshot>;
   undo(account: string, baseRevision: number): Promise<Snapshot>;
+  /**
+   * Commits a validated workspace as the next revision, with undo back to the current one.
+   * Refuses while an unexpired draft exists and returns the current snapshot when nothing changes.
+   */
+  commit(account: string, workspace: Workspace, baseRevision: number): Promise<Snapshot>;
 }

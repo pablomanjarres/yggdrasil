@@ -3,6 +3,7 @@ import type { Fact, Plugin } from '../../src/core';
 import type { Tool } from '../../src/core/tools';
 import type { JiraReadResult } from '../../src/jira';
 import { defaultWorkspace, type Draft, type Snapshot, type Workspace } from '../../src/store';
+import { useSync } from './surface/useSync';
 import { initialContext, hosted, openRovo, session } from './host';
 import { changedRule, copyForInstall, saveRule } from './rules';
 
@@ -10,6 +11,7 @@ type Panel = 'edit' | 'preview' | 'share' | 'settings' | 'profile' | 'issue' | '
 type Notice = { text: string; error?: boolean };
 
 export function useDesk() {
+  const [code, setCode] = useState(false);
   const [profile, setProfile] = useState('alex');
   const host = useMemo(() => session(profile), [profile]);
   const [snapshot, setSnapshot] = useState<Snapshot>({ revision: 0, workspace: defaultWorkspace() });
@@ -20,6 +22,7 @@ export function useDesk() {
   const [tool, setTool] = useState<Tool>();
   const [shortcut, selectShortcut] = useState('');
   const [surface, setSurface] = useState<'files' | 'changes' | 'terminal' | 'jira' | null>(null);
+  const askLocal = useRef<((text: string) => boolean) | null>(null);
   const attach = useRef<((title: string, text: string) => void) | null>(null);
   const [thread, setThread] = useState(0);
   const [interfaceFirst, setInterfaceFirst] = useState(false);
@@ -75,6 +78,23 @@ export function useDesk() {
     catch (error) { setNotice({ text: explain(error), error: true }); }
     finally { pending.current = false; setBusy(false); }
   }
+  const sync = useSync(host, ready && !busy && !code && !panel, revision, draft?.id, state => {
+    setSnapshot(state.snapshot); setDraft(state.draft);
+    if (state.snapshot.revision !== revision) {
+      setActive(''); setPage('home');
+      setNotice({ text: 'Your workspace updated to v' + state.snapshot.revision + '.' });
+    } else if (state.draft) setNotice({ text: 'Rovo prepared a draft. Choose Review draft.' });
+  });
+  const saveSource = async (source: string) => {
+    let saved = false;
+    await perform(async () => {
+      const next = await host.saveSource(source, revision);
+      setSnapshot(next); setActive(''); setCode(false); setPage('home'); setPanel(null);
+      setNotice({ text: 'Workspace.jsx · v' + next.revision + ' · Only you' });
+      saved = true;
+    });
+    return saved;
+  };
   function switchProfile(next: string) {
     if (next !== profile) {
       setReady(false); setSurface(null); selectShortcut(''); setProfile(next); setActive(''); setQuery(''); setTool(undefined); setData(undefined);
@@ -122,9 +142,10 @@ export function useDesk() {
   });
   const ask = (prompt: string) => perform(async () => {
     await openRovo(prompt + (key ? ' Current Jira issue ' + key + '.' : ''));
-    setNotice({ text: 'Refresh after Rovo creates a draft to review the change.' });
+    sync(); setQuery('');
+    setNotice({ text: 'Rovo opened. Your workspace will update here.' });
   });
-  return { profile, surface, setSurface, attach, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
+  return { code, setCode, saveSource, profile, surface, setSurface, askLocal, attach, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
     data, key, detail, setDetail, active, setActive, editing, setEditing, notice, setNotice,
     busy, ready, locked, dark, setDark, refresh, preview, startTool, edit, apply, discard, undo, ask, create, tool, configure, interfaceFirst, shortcut, selectShortcut,
     thread, newThread: () => { selectShortcut(''); setThread(n => n + 1); setPage('bench'); } };
@@ -135,6 +156,7 @@ function explain(error: unknown) {
   const message = error instanceof Error ? error.message : '';
   if (/denied|not-found|invalid-key/.test(message)) return 'Check the issue key and your Jira access.';
   if (/stale-revision|conflict|draft-/.test(message)) return 'The draft or workspace changed. Refresh and preview again.';
+  if (message.includes('invalid-workspace')) return 'Check your workspace code and tool IDs.';
   if (message.includes('nothing-to-undo')) return 'No earlier changes to undo.';
   if (message.includes('rate-limited')) return 'Jira is busy. Try again shortly.';
   if (message.includes('history-full')) return 'This workspace has reached its revision limit.';

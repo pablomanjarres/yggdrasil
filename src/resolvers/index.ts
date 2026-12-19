@@ -4,7 +4,7 @@ import { forgeServices } from './services';
 
 const handlers = createHandlers(forgeServices);
 const resolver = new Resolver();
-const names: (keyof Handlers)[] = ['load', 'read', 'preview', 'apply', 'discard', 'undo'];
+const names: (keyof Handlers)[] = ['load', 'read', 'preview', 'apply', 'discard', 'undo', 'saveSource'];
 
 for (const name of names) {
   resolver.define(name, ({ payload, context }: Request<unknown>) => handlers[name](payload, context));

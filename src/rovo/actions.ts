@@ -1,12 +1,15 @@
 import { evaluate, type Plugin, type Row } from '../core';
 import { isRecord, principalAccount, RequestError, requireRevision, requireString } from '../resolvers/context';
 import { workspaceOf, type Services } from '../resolvers/handlers';
-import { enabledPlugins, runnablePlugin } from '../store';
+import { enabledPlugins, runnablePlugin, type Workspace } from '../store';
+import { sourceTools } from '../store/workspace';
 import { mergeChange, parseChange } from './change';
 
 export type ToolList = {
   revision: number;
   tools: Plugin[];
+  /** Tools defined in the account's Workspace.jsx, runnable by ID like saved tools. */
+  sourceTools: Plugin[];
   order: string[];
   density: string;
   accent: string;
@@ -45,6 +48,13 @@ function chatIssueKey(payload: Record<string, unknown>): unknown {
   return isRecord(jira) ? jira.issueKey : undefined;
 }
 
+/** A saved enabled plugin first, then a tool from the workspace source. */
+function findTool(workspace: Workspace, id: string): Plugin | null {
+  // A saved plugin owns its ID even while disabled, so the source can never re-enable it.
+  if (workspace.plugins.some((plugin) => plugin.id === id)) return runnablePlugin(workspace, id);
+  return sourceTools(workspace).find((tool) => tool.id === id) ?? null;
+}
+
 /**
  * Rovo actions. The account always comes from the function principal.
  * No action applies a draft, exports data or edits Jira.
@@ -57,6 +67,7 @@ export function createActions({ store, read }: Services): Actions {
       return {
         revision,
         tools: enabledPlugins(workspace),
+        sourceTools: sourceTools(workspace),
         order: workspace.order.filter((id) => !workspace.disabled.includes(id)),
         density: workspace.density,
         accent: workspace.accent,
@@ -80,7 +91,7 @@ export function createActions({ store, read }: Services): Actions {
       const toolId = requireString(input, 'toolId', 64);
       const issueKey = requireString({ issueKey: input.issueKey ?? chatIssueKey(input) }, 'issueKey');
       const { workspace } = await store.current(account);
-      const plugin = runnablePlugin(workspace, toolId);
+      const plugin = findTool(workspace, toolId);
       if (!plugin) throw new RequestError('tool-unavailable', 'no enabled tool with that ID');
       const result = await read(issueKey);
       const evaluation = evaluate(plugin, result.facts);

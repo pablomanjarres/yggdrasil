@@ -19,6 +19,11 @@ export function session(profile: string) {
     async read(issueKey: string) {
       return hosted ? call<JiraReadResult>('read', { issueKey }) : sampleRead(issueKey);
     },
+    async saveSource(source: string, baseRevision: number) {
+      if (hosted) return call<Snapshot>('saveSource', { source, baseRevision });
+      const { workspace } = await sampleStore.current(profile);
+      return sampleStore.commit(profile, { ...workspace, source }, baseRevision);
+    },
     async preview(workspace: Workspace, baseRevision: number) {
       return hosted ? call<Draft>('preview', { workspace, baseRevision })
         : sampleStore.saveDraft(profile, workspace, baseRevision);

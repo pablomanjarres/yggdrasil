@@ -66,6 +66,18 @@ export function createStore(storage: StorageAdapter, options: StoreOptions = {})
     if ((await storage.get(keys.draftRef)) === draftId) await storage.delete(keys.draftRef);
   }
 
+  /** The unexpired draft the account points at, clearing an expired one. */
+  async function activeDraft(keys: Keys): Promise<Draft | null> {
+    const ref = await storage.get(keys.draftRef);
+    if (!isDraftId(ref)) return null;
+    const value = await storage.get(keys.draft(ref));
+    if (value === undefined) return null;
+    const draft = parseDraft(value, ref);
+    if (draft.expiresAt > now()) return draft;
+    await clearDraft(keys, ref);
+    return null;
+  }
+
   return {
     async current(account) {
       const { revision, workspace } = await latest(keysFor(account));
@@ -87,15 +99,7 @@ export function createStore(storage: StorageAdapter, options: StoreOptions = {})
     },
 
     async getDraft(account) {
-      const keys = keysFor(account);
-      const ref = await storage.get(keys.draftRef);
-      if (!isDraftId(ref)) return null;
-      const value = await storage.get(keys.draft(ref));
-      if (value === undefined) return null;
-      const draft = parseDraft(value, ref);
-      if (draft.expiresAt > now()) return draft;
-      await clearDraft(keys, ref);
-      return null;
+      return activeDraft(keysFor(account));
     },
 
     async discard(account, draftId) {
@@ -124,6 +128,19 @@ export function createStore(storage: StorageAdapter, options: StoreOptions = {})
       const target = await readRevision(keys, current.undoTarget);
       if (!target) throw new StoreError('corrupt', [`revision ${current.undoTarget} is missing`]);
       return append(keys, current, target.workspace, target.undoTarget);
+    },
+
+    async commit(account, input, baseRevision): Promise<Snapshot> {
+      const keys = keysFor(account);
+      const result = validateWorkspace(input);
+      if (!result.ok) throw new StoreError('invalid-workspace', result.errors);
+      const current = await latest(keys);
+      requireBase(baseRevision, current);
+      if (JSON.stringify(result.workspace) === JSON.stringify(current.workspace)) {
+        return { revision: current.revision, workspace: current.workspace };
+      }
+      if (await activeDraft(keys)) throw new StoreError('draft-pending', ['review or discard the pending draft first']);
+      return append(keys, current, result.workspace, current.revision);
     },
   };
 }

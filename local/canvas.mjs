@@ -9,16 +9,16 @@ const ENUMS = {
 };
 const METERS = ['pangram', 'length'];
 const FIELDS = ['title', 'format', 'side', 'width', 'corner', 'meters', 'blocks', 'open'];
-const ID = /^[A-Za-z0-9_-]{1,36}$/;
+export const ID = /^[A-Za-z0-9_-]{1,36}$/;
 const LINK = /\b(?:https?|data|ftp|file|javascript):|www\./i;
-const MAX_TITLE = 80;
+export const MAX_TITLE = 80;
 const MAX_BLOCKS = 24;
 const MAX_TOTAL = 12000;
 const MAX_BRIEF = 240;
-const MAX_MESSAGE = 600;
+export const MAX_MESSAGE = 600;
 
-const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
-const plain = value => !!value && typeof value === 'object' && !Array.isArray(value) &&
+export const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
+export const plain = value => !!value && typeof value === 'object' && !Array.isArray(value) &&
   Object.getPrototypeOf(value) === Object.prototype;
 
 function block(item) {

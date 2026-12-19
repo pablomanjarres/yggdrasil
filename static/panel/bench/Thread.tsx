@@ -4,6 +4,7 @@ import { CopyIcon, FileTextIcon, CheckIcon, ArrowUpRightIcon, CircleNotchIcon, A
 import type { Tool } from '../../../src/core/tools';
 import { Trace } from './Trace';
 import type { useThread } from './useThread';
+import type { Studio } from '../studio/useStudio';
 
 function Reply({ text, use }: { text: string; use: () => void }) {
   const [copied, set] = useState(false);
@@ -24,6 +25,16 @@ function Reply({ text, use }: { text: string; use: () => void }) {
   </>;
 }
 
+// A reply's link reopens the draft it changed, under that draft's current title.
+function DraftLink({ studio, busy, id, label }: { studio: Studio; busy: boolean; id?: string; label: string }) {
+  const found = studio.docs.items.find(item => item.id === id);
+  if (id && !found) return <span className="hint">Draft deleted</span>;
+  const title = found?.title ?? label;
+  return <button className="canvas-link" disabled={busy} title={'Open ' + title}
+    onClick={() => { if (!id || !studio.select(id)) studio.reveal(); }}>
+    <FileTextIcon weight="duotone"/><span>{title}</span><ArrowUpRightIcon/></button>;
+}
+
 export function Thread({ session, tools, reuse, refine }: {
   session: ReturnType<typeof useThread>; tools: Tool[]; reuse: (text: string) => void; refine: (t: Tool) => void;
 }) {
@@ -36,8 +47,7 @@ export function Thread({ session, tools, reuse, refine }: {
         <div className="user-bubble">{turn.sent}</div>
         {turn.reply && turn.document && <p>{turn.reply}</p>}
         {turn.reply && !turn.document && <Reply text={turn.reply} use={() => reuse(turn.reply!)}/>}
-        {turn.document && <button className="canvas-link" disabled={session.busy} title="Open current draft"
-          onClick={session.studio.reveal}><FileTextIcon weight="duotone"/><span>{turn.document}</span><ArrowUpRightIcon/></button>}
+        {turn.document && <DraftLink studio={session.studio} busy={session.busy} id={turn.doc} label={turn.document}/>}
         {turn.error && <p role="alert">{turn.error} <button className="small" onClick={() => reuse(turn.sent)}>Edit message</button></p>}
         {turn.revision !== undefined && <p className="mode-note">Change requested from v{turn.revision}</p>}
         {tool && offer && <button className="offer" disabled={session.busy}

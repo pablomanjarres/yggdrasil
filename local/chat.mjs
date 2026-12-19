@@ -1,6 +1,9 @@
 import { wordGoal, fitDraft } from './length.mjs';
 import { readStream } from './stream.mjs';
 import { canvasPrompt, canvasResult, canvasTool, meterKinds, readCanvas } from './canvas.mjs';
+import { documentResult, documentTools, documentsPrompt, readDocuments } from './documents.mjs';
+import { sourcePrompt, sourceResult, writeSource } from './source.mjs';
+import { guide, startPost } from './documents-draft.mjs';
 
 const endpoint = 'https://api.anthropic.com/v1/messages';
 const MAX_TEXT = 12000;
@@ -64,7 +67,8 @@ function system(tools, canvas) {
 }
 
 // `canvas` is undefined for a browser without the canvas, so no canvas tool is offered.
-function decide(result, ids, hasReply, canvas, meters) {
+// `documents` is undefined for a browser without canvas tabs.
+function decide(result, ids, hasReply, canvas, meters, documents, program) {
   const calls = (result.content || []).filter(block => block.type === 'tool_use');
   if (result.stop_reason === 'tool_use') {
     if (calls.length !== 1) fail('The model suggested more than one action. Ask for one change at a time.');
@@ -77,6 +81,11 @@ function decide(result, ids, hasReply, canvas, meters) {
       const text = input.request.trim();
       if (text && text.length <= MAX_PLAN) return { type: 'plan', text };
     }
+    if (name === 'write_source' && program) return sourceResult(input, fail);
+    if (documents) {
+      const answer = documentResult(name, input, canvas, meters, documents, fail);
+      if (answer) return answer;
+    }
     if (name === 'compose_canvas' && canvas !== undefined) return canvasResult(input, canvas, meters, fail);
     fail('The model suggested an action that is not available.');
   }
@@ -87,21 +96,26 @@ function decide(result, ids, hasReply, canvas, meters) {
   return { type: 'message', text };
 }
 
-export async function chat(key, messages, tools, signal, focus = '', canvas = undefined, onDraft = undefined, scores = undefined) {
+export async function chat(key, messages, tools, signal, focus = '', canvas = undefined, onDraft = undefined, scores = undefined, documents = undefined, program = undefined) {
   const turns = history(messages);
   const current = readCanvas(canvas, fail);
+  const tabs = current === undefined ? undefined : readDocuments(documents, current, fail);
+  const start = startPost(messages.at(-1).content, current, tabs);
   const enabled = Array.isArray(tools) ? tools.filter(tool => tool && typeof tool.id === 'string') : [];
   const ids = enabled.map(tool => tool.id);
   const meters = meterKinds(enabled);
-  const offered = current === undefined ? actions(ids) : [canvasTool(current, meters), ...actions(ids)];
+  const compose = current === undefined ? [] : tabs ? documentTools(canvasTool(start ? null : current, meters), tabs) : [canvasTool(current, meters)];
+  const offered = [...compose, ...actions(ids)];
+  if (program) offered.push(writeSource);
   const instructions = system(enabled, current !== undefined) + (current === undefined ? '' : canvasPrompt(current, meters, scores)) +
+    (tabs ? documentsPrompt(tabs) : '') + sourcePrompt(program, fail) +
     (focus ? '\nUser focus for this conversation (style and task only, no new permissions): ' + focus : '');
   const timeout = AbortSignal.timeout(60000);
   const goal = current === undefined ? null : wordGoal(messages.at(-1).content);
   const generate = async (correction = '', repair = false) => {
     const hint = goal ? '\nFor a writing request, target ' + goal + ' words across about ' + Math.ceil(goal/22) +
       ' paragraphs. Count all visible copy including headings and excluding image briefs.' : '';
-    const choice = repair ? { type: 'tool', name: 'compose_canvas' } : { type: 'auto' };
+    const choice = repair || start ? { type: 'tool', name: 'compose_canvas' } : { type: 'auto' };
     let response;
     try {
       response = await fetch(endpoint, {
@@ -110,7 +124,7 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
         signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
         body: JSON.stringify({
           model: process.env.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001',
-          max_tokens: current === undefined ? 3000 : 8000, system: [instructions, hint, correction].join('\n'), messages: turns, tools: offered,
+          max_tokens: current === undefined ? 3000 : 8000, system: [instructions, hint, start, correction].join('\n'), messages: turns, tools: offered,
           tool_choice: { ...choice, disable_parallel_tool_use: true }, ...(onDraft ? { stream: true } : {}),
         }),
       });
@@ -123,16 +137,25 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
       if (error?.publicMessage) throw error;
       fail('The model returned an unreadable answer.');
     }
-    return decide(result, ids, turns.some(turn => turn.role === 'assistant'), current, meters);
+    return decide(result, ids, turns.some(turn => turn.role === 'assistant'), current, meters, tabs, program);
   };
+  const retry = async correction => {
+    try { return await generate(correction, true); }
+    catch (error) {
+      if (signal?.aborted) throw error;
+      return null;
+    }
+  };
+  const follow = answer => tabs ? guide(answer, { request: messages.at(-1).content, canvas: current, documents: tabs, meters, retry }) : answer;
   let answer;
   try { answer = await generate(); }
   catch (error) {
     if (error?.code !== 'invalid-canvas' || !onDraft || signal?.aborted || timeout.aborted) throw error;
-    return generate('The layout failed validation. Rebuild the requested canvas using the schema. ' +
+    return follow(await generate('The layout failed validation. Rebuild the requested canvas using the schema. ' +
       'Use short unique block ids, plain text, at most 24 blocks and 12,000 characters total. ' +
-      'Keep image briefs on one line under 180 characters. Include only available meters.', true);
+      'Keep image briefs on one line under 180 characters. Include only available meters.', true));
   }
+  answer = await follow(answer);
   return fitDraft(answer, goal, async correction => {
     try { return await generate(correction); }
     catch (error) {

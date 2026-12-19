@@ -1,9 +1,8 @@
 import { Project } from '../project/Project';
-import { Release } from '../Release';
-import { Composer } from '../Composer';
+import { Scene } from '../surface/Scene';
+import { SourceEditor } from '../surface/SourceEditor';
 import { Library } from '../Library';
 import { Panels } from '../Panels';
-import { Results } from '../Results';
 import { Notice, Shell } from '../Shell';
 import { useDesk } from '../useDesk';
 import { hosted } from '../host';
@@ -17,13 +16,9 @@ export default function Dashboard() {
       <Workbench d={d} key={d.profile + d.thread}/>
       <Project d={d} key={d.profile}/>
     </div>}
-    {d.page !== 'bench' && <div className="content">
-      {d.page === 'tools' ? <Library d={d}/> : <>
-        <Composer d={d}/>
-        <Release d={d}/>
-        {d.data ? <Results d={d}/> : <button className="primary" onClick={() => d.setPanel('issue')}>Select issue</button>}
-      </>}
-    </div>}
+    {d.page === 'tools' && <div className="content"><Library d={d}/></div>}
+    {d.page === 'home' && <Scene d={d}/>}
+    {d.code && <SourceEditor d={d}/>}
     {d.panel ? <Panels key={d.panel === 'configure' ? d.tool?.id : d.panel} d={d}/> : <Notice d={d}/>}
   </Shell>;
 }

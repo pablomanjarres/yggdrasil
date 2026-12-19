@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpRightIcon, BookOpenIcon, PuzzlePieceIcon, CaretDownIcon, CaretUpDownIcon, QuestionIcon, DatabaseIcon, FileArrowDownIcon, LinkIcon, ListIcon, MoonIcon, SidebarSimpleIcon, PlusIcon, SlidersHorizontalIcon, SunIcon, ArrowUUpLeftIcon, XIcon, GitBranchIcon, ChatCircleDotsIcon, NotePencilIcon } from '@phosphor-icons/react';
+import { ArrowUpRightIcon, BookOpenIcon, PuzzlePieceIcon, CaretDownIcon, CaretUpDownIcon, QuestionIcon, DatabaseIcon, FileArrowDownIcon, LinkIcon, ListIcon, MoonIcon, SidebarSimpleIcon, PlusIcon, SlidersHorizontalIcon, SunIcon, ArrowUUpLeftIcon, XIcon, GitBranchIcon, ChatCircleDotsIcon, NotePencilIcon, CodeIcon } from '@phosphor-icons/react';
 import { ProjectButtons } from './project/Project';
 import { ProductMark } from './ProductMark';
 import light from '../../brand/lockup-horizontal.svg';
@@ -83,6 +83,7 @@ export function Shell({ d, children }: { d: Desk; children: ReactNode }) {
         {page === 'bench' && <button className="icon" aria-label="New chat" title="New chat" onClick={d.newThread}><NotePencilIcon/></button>}
         <div className="flex-1"/>
         {page === 'bench' && <ProjectButtons d={d}/>}
+        <button className="icon" title="Workspace.jsx" aria-label="Edit workspace source" onClick={() => d.setCode(true)}><CodeIcon/></button>
         {d.draft && <button className="draft" aria-label="Review draft" onClick={() => setPanel('preview')}><BookOpenIcon/>Draft</button>}
         {!hosted && page !== 'bench' && <button className="sample" onClick={() => setPanel('profile')}><DatabaseIcon/>Sample data</button>}
         <button className="icon" aria-label={d.dark ? 'Light mode' : 'Dark mode'} onClick={() => {
