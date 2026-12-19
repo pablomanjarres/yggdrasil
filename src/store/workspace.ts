@@ -1,10 +1,12 @@
 import { validatePlugin, type Plugin } from '../core';
+import { defaultTools, validateTool, type Tool } from '../core/tools';
 import type { Accent, Density, Workspace } from './types';
 
 export const MAX_PLUGINS = 20;
+export const MAX_TOOLS = 12;
 const DENSITIES: readonly Density[] = ['compact', 'comfortable'];
 const ACCENTS: readonly Accent[] = ['pine', 'blue', 'plum'];
-const WORKSPACE_KEYS = ['plugins', 'disabled', 'hidden', 'order', 'density', 'accent'];
+const WORKSPACE_KEYS = ['plugins', 'disabled', 'hidden', 'order', 'density', 'accent', 'tools'];
 
 export function defaultWorkspace(): Workspace {
   return { plugins: [], disabled: [], hidden: [], order: [], density: 'comfortable', accent: 'pine' };
@@ -28,6 +30,38 @@ function idList(name: string, value: unknown, installed: Set<string>, errors: st
     else seen.add(id);
   }
   return [...seen];
+}
+
+/** Validates a present tools list. Ids and names, compared without case, must be unique. */
+function toolList(value: unknown, errors: string[]): Tool[] {
+  if (!Array.isArray(value)) {
+    errors.push('tools must be an array');
+    return [];
+  }
+  if (value.length > MAX_TOOLS) {
+    errors.push(`at most ${MAX_TOOLS} tools`);
+    return [];
+  }
+  const tools: Tool[] = [];
+  const ids = new Set<string>();
+  const names = new Set<string>();
+  value.forEach((candidate: unknown, index: number) => {
+    const result = validateTool(candidate);
+    if (!result.ok) errors.push(...result.errors.map((error) => `tools[${index}]: ${error}`));
+    else if (ids.has(result.tool.id)) errors.push(`duplicate tool id ${result.tool.id}`);
+    else if (names.has(result.tool.name.toLowerCase())) errors.push(`duplicate tool name ${result.tool.name}`);
+    else {
+      ids.add(result.tool.id);
+      names.add(result.tool.name.toLowerCase());
+      tools.push(result.tool);
+    }
+  });
+  return tools;
+}
+
+/** The personal tools in a workspace: its own list, or the defaults when it has none. */
+export function workspaceTools(workspace: Workspace): Tool[] {
+  return workspace.tools ?? defaultTools();
 }
 
 /**
@@ -64,9 +98,11 @@ export function validateWorkspace(input: unknown): WorkspaceResult {
   const accent = ACCENTS.find((value) => value === input.accent);
   if (!density) errors.push('density must be compact or comfortable');
   if (!accent) errors.push('accent must be pine, blue or plum');
+  const tools = input.tools === undefined ? undefined : toolList(input.tools, errors);
 
   if (errors.length || !density || !accent) return { ok: false, errors };
-  return { ok: true, workspace: { plugins, disabled, hidden, order, density, accent } };
+  const workspace: Workspace = { plugins, disabled, hidden, order, density, accent };
+  return { ok: true, workspace: tools ? { ...workspace, tools } : workspace };
 }
 
 /** Plugins in display order: listed order first, then the rest as installed. */

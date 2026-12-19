@@ -1,8 +1,10 @@
 import type { Plugin } from '../core';
+import type { Tool } from '../core/tools';
 
 export type Density = 'compact' | 'comfortable';
 export type Accent = 'pine' | 'blue' | 'plum';
 
+/** Jira plugins and personal tools are independent. A missing tools list means the default tools. */
 export type Workspace = {
   plugins: Plugin[];
   disabled: string[];
@@ -10,6 +12,7 @@ export type Workspace = {
   order: string[];
   density: Density;
   accent: Accent;
+  tools?: Tool[];
 };
 
 export type Snapshot = { revision: number; workspace: Workspace };
