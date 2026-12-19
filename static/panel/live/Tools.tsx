@@ -2,6 +2,10 @@ import { useContext, useRef, useState } from 'react';
 import { CaretDownIcon, CaretUpIcon, DotsSixIcon } from '@phosphor-icons/react';
 import { Guest, LiveContext } from './Live';
 
+function issueKey(issue: unknown) {
+  return issue && typeof issue === 'object' && 'key' in issue ? String(issue.key) : '';
+}
+
 export function Tools() {
   const { programs, data } = useContext(LiveContext);
   const [expanded, show] = useState(() => window.innerWidth >= 1120);
@@ -27,7 +31,7 @@ export function Tools() {
       </button>
     </div>
     <div hidden={!expanded}>{tools.map(([name,fn]) =>
-      <article key={name} className="live-tool" data-tool={name.slice(6,-4)}>
+      <article key={name + ':' + issueKey(data.issue)} className="live-tool" data-tool={name.slice(6,-4)}>
         <Guest fn={fn} data={data}/>
       </article>)}</div>
   </section>;

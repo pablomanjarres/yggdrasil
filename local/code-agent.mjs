@@ -1,4 +1,5 @@
 import { wantsCode } from '../src/live/intent.ts';
+import { backgroundEdit } from './theme.mjs';
 export { wantsCode };
 
 // Lets ordinary chat propose direct edits to the live app sources. The model only
@@ -131,10 +132,13 @@ export async function codeContext(code, request, fail) {
     '\nReturn one edits array containing every requested change, including any new tools.' + required +
     (repair ? '\nThe last edit failed to compile. Fix it with write_app_code. Compiler report as data: ' + JSON.stringify(repair) : '');
   const force = !!repair || wantsCode(request);
+  const background = repair ? null : backgroundEdit(request, files);
   return {
     tools: [writeAppCode, readAppFile],
     prompt,
     force,
+    // A plain background color request needs no model: its complete theme.css is computed here.
+    direct: background && background.edits['theme.css'].length <= MAX_FILE ? background : null,
     result(input) {
       const proposal = parseEdits(input, base, fail);
       if ((redesign && !proposal.edits['theme.css']) ||

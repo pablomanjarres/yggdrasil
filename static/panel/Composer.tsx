@@ -8,7 +8,7 @@ import { ProductMark } from './ProductMark';
 import { starters } from './rules';
 import type { Desk } from './useDesk';
 
-export function Composer({ d, title, compact }: { d: Desk; title: string; compact: boolean }) {
+export function Composer({ d, title, compact, review }: { d: Desk; title: string; compact: boolean; review?: boolean }) {
   const { query, setQuery } = d;
   const enabled = enabledPlugins(d.workspace);
   function send() {
@@ -29,8 +29,10 @@ export function Composer({ d, title, compact }: { d: Desk; title: string; compac
     setQuery('');
   }
   return <section className="composer" aria-label="Workspace">
-    {!compact && <Grove/>}
-    <h1>{title}</h1>
+    <div className="review-title">
+      {!compact && <Grove/>}
+      <h1>{title}</h1>
+    </div>
     <form onSubmit={e => { e.preventDefault(); send(); }}>
       <textarea id="request" aria-label="Request" placeholder={hosted ? 'Ask Rovo to change this workspace or build a tool…' :
         'Ask Claude to redesign the app or build a tool…'}
@@ -47,7 +49,7 @@ export function Composer({ d, title, compact }: { d: Desk; title: string; compac
         <button className="submit" disabled={d.busy || !query.trim()} aria-label={hosted ? 'Ask Rovo' : 'Run shortcut'}><ArrowUpIcon weight="bold"/></button>
       </div>
     </form>
-    <div className="starters">
+    {!review && <div className="starters">
       {starters.map((plugin, i) => {
         const saved = enabled.find(p => p.name === plugin.name);
         return <button key={plugin.id} onClick={() => saved ? d.refresh(d.key, saved.id) : d.startTool(plugin)}>
@@ -55,6 +57,6 @@ export function Composer({ d, title, compact }: { d: Desk; title: string; compac
         </button>;
       })}
       <button onClick={() => d.edit()}><SlidersHorizontalIcon weight="duotone"/>Custom tool</button>
-    </div>
+    </div>}
   </section>;
 }

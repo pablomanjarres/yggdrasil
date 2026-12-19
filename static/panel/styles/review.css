@@ -1,0 +1,85 @@
+.issue-flow {
+  --guard: var(--brand);
+  --tone: color-mix(in srgb, var(--guard) 7%, var(--panel));
+  border: 1px solid var(--edge); background: var(--panel); border-radius: 17px;
+  overflow: hidden; margin-top: 18px; text-align:left;
+  box-shadow: 0 8px 24px -18px #15372728;
+}
+.issue-flow[data-verdict=blocked], .issue-flow[data-verdict=unknown] { --guard: #92500d; }
+.dark .issue-flow:is([data-verdict=blocked],[data-verdict=unknown]) { --guard: #f9c476; }
+.trail-head, .trail-root, .trail-link, .trail-meta, .trail-meta > span {
+  display:flex; align-items:center; gap:9px;
+}
+.trail-head { padding: 11px 16px; color: var(--guard); background: var(--tone); flex-wrap:wrap; }
+.trail-head strong { font-size:16px; letter-spacing:-.02em; }
+.trail-head > svg { width:21px; height:21px; }
+.trail-head .small { margin-left:auto; background:var(--panel); color:var(--ink); border:1px solid var(--edge); }
+.trail-root { padding:18px 20px 0; font-size:15px; }
+.trail-root svg, .trail-key { color:var(--brand); }
+.trail-root strong, .trail-root small { flex-shrink:0; }
+.trail-root small { margin-left:auto; color:var(--muted); }
+.trail-root:last-child { padding-bottom:18px; }
+.trail-group { margin:0 18px 15px 28px; padding-left:23px; position:relative; }
+.trail-group > div:first-child { color:var(--muted); padding:9px 0 6px; font-size:12px; }
+.trail-link { padding:7px 6px; margin:0 -6px; position:relative; }
+.trail-link:before { content:''; position:absolute; left:-17px; top:-20%; height:70%; width:16px;
+  border:solid var(--edge); border-width:0 0 1.5px 1.5px; border-radius:0 0 0 9px; }
+.trail-group:before { content:''; position:absolute; width:1.5px; background:var(--edge); left:0; top:3px; bottom:50%; }
+.trail-source { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; flex:1; text-align:left; padding:6px 8px; }
+.trail-source strong { font-size:15px; font-weight:500; }
+.trail-key { font-size:13px; font-weight:600; letter-spacing:.01em; }
+.trail-meta { grid-column:2; flex-wrap:wrap; color:var(--muted); font-size:13px; }
+.trail-meta > span { gap:5px; }
+.trail-meta svg { width:16px; }
+.trail-state { font-size:12px; font-weight:500; padding:3px 8px; border-radius:6px;
+  color:#235597; background:#eaf2ff; }
+.dark .trail-state { color:#c1ddff; background:#243458; }
+.trail-link .follow-link { color:var(--brand); }
+.needs-owner { color:var(--guard); font-weight:500; }
+.brief-panel { padding:15px 20px; border-block:1px solid var(--border); background:var(--paper); }
+.brief-panel p { white-space:pre-wrap; font-size:14px; line-height:1.55; }
+.brief-panel button { margin-top:10px; background:var(--wash); color:var(--brand); }
+.issue-flow > p { color:var(--guard); padding:8px 20px; }
+.recent-issues { max-width:138px; color:var(--muted); font-size:13px; cursor:pointer; }
+.app .review-desk .composer { padding:0; }
+.review-desk .composer h1 { text-align:left; font-size:clamp(26px,4cqw,38px); margin-bottom:18px; }
+.review-desk .composer form { margin-top:0; }
+.review-desk .composer textarea { min-height:46px; }
+.review-desk .live-center { max-width:820px; }
+.review-desk .grove { position:absolute; right:0; width:180px; bottom:0; margin:0; }
+.review-desk .review-title { position:relative; }
+.review-desk .live-starters { justify-content:flex-start; flex-wrap:wrap; gap:4px; margin:9px 0 16px; }
+.review-desk .live-prompt { border:1px solid var(--border); background:var(--panel); border-radius:18px; }
+.review-desk .live-prompt:hover { background:var(--wash); }
+.review-desk .surface-strip { margin:0 0 12px; }
+.review-desk .results { margin-top:22px; }
+.review-desk .composer .starters { justify-content:flex-start; }
+.review-desk .surface-strip .small { font-size:12px; }
+.review-desk .surface-strip .small svg { width:15px; }
+.review-desk .live-flow .issue-flow { margin-top:0; }
+.review-desk .composer button.submit { border-radius:12px; }
+@container (max-width: 630px) {
+  .review-desk .live-surface { padding:4px 12px 32px; }
+  .review-desk .grove { width:115px; }
+  .review-desk .composer h1 { margin:8px 0 14px; font-size:25px; }
+  .review-desk .composer textarea { min-height:44px; font-size:14px; }
+  .review-desk .composer form { padding:10px 12px; border-radius:14px; }
+  .review-desk .composer .starters { display:none; }
+  .review-desk .surface-strip { margin-bottom:5px; }
+  .review-desk .live-starters { gap:5px; margin:9px 0; }
+  .review-desk .live-prompt { padding:6px 9px; font-size:12px; }
+  .trail-head { padding:10px; gap:6px; }
+  .trail-head strong { font-size:14px; }
+  .trail-head .small { padding:5px 7px; font-size:12px; }
+  .trail-root { padding:12px 12px 0; font-size:14px; flex-wrap:wrap; }
+  .trail-group { margin:0 12px 10px 20px; padding-left:19px; }
+  .trail-link { align-items:flex-start; }
+  .trail-link:before { left:-13px; width:10px; }
+  .trail-source { display:flex; align-items:flex-start; flex-direction:column; padding:0 4px; gap:4px; }
+  .trail-source strong { font-size:14px; }
+  .trail-meta { gap:5px; font-size:12px; }
+}
+@media(max-width:650px) { .recent-issues { max-width:92px; } }
+@media(min-width:1120px) {
+  .app:has(.live-tools) .review-desk { margin-left: min(324px,26vw); }
+}

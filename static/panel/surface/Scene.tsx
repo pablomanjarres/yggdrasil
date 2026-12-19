@@ -51,7 +51,8 @@ function View({ d, root }: Props & { root: Component }) {
   const main = children.filter(n => !['Canvas','Float','Prompt'].includes(n.tag));
   const prompts = children.filter(n => n.tag === 'Prompt');
   const { side, width, title, accent } = root.props;
-  return <div className="workspace-stage" data-color={accent || d.workspace.accent}>
+  const review = !tabs.length && !dock && (!d.workspace.source || title === 'Release review' || title === 'What can I help you ship?');
+  return <div className={review ? 'workspace-stage review-desk' : 'workspace-stage'} data-color={accent || d.workspace.accent}>
     <div className="live-surface" data-width={width}>
       <Live name="Jira" parts={{
       Canvas: <>{tabs.length > 0 && <section className="live-canvas" data-side={side}>
@@ -60,14 +61,14 @@ function View({ d, root }: Props & { root: Component }) {
         {tabs.map((node,i) => <div className="live-flow" hidden={i !== Math.min(tab,tabs.length-1)} key={i}><Content node={node} d={d}/></div>)}
       </section>}</>,
       Toolbar: <><div className="surface-strip">
-          <button className="small" onClick={() => d.setCode(true)}><CodeIcon/>Workspace.jsx <span>v{d.revision}</span></button>
+          <button className="small" onClick={() => d.setCode(true)}><CodeIcon/>{review ? 'Workspace' : 'Workspace.jsx'} <span>v{d.revision}</span></button>
           {d.revision > 0 && <button className="small" disabled={d.busy} onClick={d.undo}><ArrowUUpLeftIcon/>Undo</button>}
           <div className="grow"/>
           {!hosted && <button className="small" onClick={() => d.setPage('bench')}>Back to chat</button>}
           <button className="icon" disabled={d.busy} title="Sync workspace" aria-label="Sync workspace"
             onClick={() => d.key ? d.refresh() : d.setPanel('issue')}><ArrowClockwiseIcon/></button>
         </div></>,
-      Composer: <><Composer d={d} title={title || 'What can I help you ship?'} compact={!!(tabs.length || dock)}/></>,
+      Composer: <><Composer d={d} review={review} title={review ? 'Release review' : title || 'What can I help you ship?'} compact={!!(tabs.length || dock)}/></>,
       Results: <><div className="live-starters"><Content node={{ ...root, children: prompts }} d={d}/></div>
         {d.data?.partial && <p role="status" className="hint">Some Jira links are unavailable. Counts cover visible issues only.</p>}
         {d.active && !main.some(n => n.tag === 'Links') && <Results d={d}/>}

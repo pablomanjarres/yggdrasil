@@ -111,6 +111,7 @@ export async function chat(key, messages, tools, signal, focus = '', canvas = un
   if (program) offered.push(writeSource);
   // `code` is { files, repair } from a browser with the live app; legacy browsers omit it.
   const live = code === undefined ? undefined : await codeContext(code, messages.at(-1).content, fail);
+  if (live?.direct) return live.direct;
   if (live) offered.push(...live.tools);
   const instructions = system(enabled, current !== undefined) + (current === undefined ? '' : canvasPrompt(current, meters, scores)) +
     (tabs ? documentsPrompt(tabs) : '') + sourcePrompt(program, fail) + (live?.prompt ?? '') +
