@@ -47,7 +47,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, .filter:focus-w
   outline: 2px solid var(--brand); outline-offset: 3px;
 }
 svg { flex-shrink: 0; }
-.lucide { width: 17px; height: 17px; stroke-width: 1.7; }
+.glyph { flex-shrink: 0; }
 .icon { width: 32px; height: 32px; flex-shrink: 0; justify-content: center; color: var(--muted); }
 button.primary, button.new-tool, button.submit { color: var(--button); background: var(--brand); font-weight: 500; }
 button:is(.primary,.new-tool,.submit):not(:disabled):hover { background: color-mix(in srgb, var(--brand), var(--ink) 16%); }

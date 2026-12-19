@@ -13,7 +13,7 @@ h1 { font: 400 clamp(30px, 3.1vw, 42px)/1.2 'IBM Plex Serif', Georgia, serif; le
 .mode { padding: 5px 10px; color: var(--brand); background: var(--wash); font-size: 13px; border-radius: 18px; font-weight: 500; gap: 6px; }
 .mode svg { width: 14px; height: 14px; }
 .submit { width: 35px; height: 35px; justify-content: center; border-radius: 50%; }
-.submit svg { width: 20px; height: 20px; stroke-width: 2; }
+.submit svg { width: 19px; height: 19px; }
 .submit:disabled { opacity: .82; }
 .starters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; padding-top: 18px; }
 .starters button, .actions button {
@@ -48,7 +48,6 @@ h1 { font: 400 clamp(30px, 3.1vw, 42px)/1.2 'IBM Plex Serif', Georgia, serif; le
 .status, .relation, .person { font-size: 13px; }
 .status, .relation { color: var(--muted); }
 .status svg, .relation svg { width: 14px; height: 14px; }
-.status svg { stroke-width: 2; }
 .status[data-state=done] svg { color: #379368; }
 .status[data-state=indeterminate] svg { color: #447cd7; }
 .owner { border-radius: 50%; color: var(--muted); width: 24px; height: 24px; justify-content: center;

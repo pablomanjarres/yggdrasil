@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, X } from 'lucide-react';
+import { ArrowUpRightIcon, CheckIcon, XIcon } from '@phosphor-icons/react';
 import { hosted, openSource } from './host';
 import { Customize } from './bench/Customize';
 import { Notice } from './Shell';
@@ -16,7 +16,7 @@ function IssuePicker({ d }: { d: Desk }) {
     <label>Jira issue key<input autoFocus required value={key} placeholder="PAY-42" onChange={e => set(e.target.value)}/></label>
     <footer><button className="primary">Load issue</button></footer>
   </form> : <>{tickets.map(t => <button key={t.key} className="option" onClick={() => d.refresh(t.key)}>
-    <strong>{t.key}</strong>{t.summary}{t.key === d.key && <Check/>}
+    <strong>{t.key}</strong>{t.summary}{t.key === d.key && <CheckIcon/>}
   </button>)}</>;
 }
 
@@ -28,7 +28,7 @@ function Detail({ d }: { d: Desk }) {
     <p>Status · {fact.status || 'Unknown'}</p>
     <p>Assignee · {fact.assignee === null ? 'Unassigned' : fact.assignee || 'Unknown'}</p>
     <footer><button className="primary" onClick={() => hosted ? openSource(fact.key) : d.refresh(fact.key)}>
-      {hosted ? 'Open in Jira' : 'View issue'}<ArrowUpRight/>
+      {hosted ? 'Open in Jira' : 'View issue'}<ArrowUpRightIcon/>
     </button></footer>
   </>;
 }
@@ -53,7 +53,7 @@ function Guide({ d }: { d: Desk }) {
         d.setPage('home');
         d.setQuery(q);
         requestAnimationFrame(() => document.getElementById('request')?.focus());
-      }}>{q}<ArrowUpRight/></button>)}
+      }}>{q}<ArrowUpRightIcon/></button>)}
     <p>Type “Run” followed by a saved tool’s name to use it on the current issue.</p>
     <footer><button className="primary" onClick={() => d.edit()}>Make a tool</button></footer>
   </>;
@@ -63,7 +63,7 @@ function Profiles({ d }: { d: Desk }) {
   return <>
     <p>Sample issues are shared. Each profile stores its own tools and revisions in this browser.</p>
     {[['alex', 'Alex Morgan'], ['sam', 'Sam Rivera']].map(([id, name]) =>
-      <button className="option" key={id} onClick={() => d.switchProfile(id)}>{name}{d.profile === id && <Check/>}</button>)}
+      <button className="option" key={id} onClick={() => d.switchProfile(id)}>{name}{d.profile === id && <CheckIcon/>}</button>)}
   </>;
 }
 
@@ -86,7 +86,7 @@ export function Panels({ d }: { d: Desk }) {
     onClick={e => { if (e.target === ref.current) close(); }}>
     <div className="panel">
       <div className="section-heading"><h2 id="dialog-title">{labels[d.panel]}</h2>
-        <button className="icon" aria-label="Close" onClick={close}><X/></button></div>
+        <button className="icon" aria-label="Close" onClick={close}><XIcon/></button></div>
       <Body d={d}/>
       <Notice d={d}/>
     </div>
