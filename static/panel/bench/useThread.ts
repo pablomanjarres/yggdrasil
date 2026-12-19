@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Tool } from '../../../src/core/tools';
+import { defaultSource } from '../../../src/surface/default';
 import { validateWorkspace } from '../../../src/store';
 import type { Desk } from '../useDesk';
 import { request, step, type Result } from './engine';
@@ -9,7 +10,7 @@ import { sendChat } from '../studio/chat';
 import type { Mode } from './modes';
 
 export type Turn = {
-  sent: string; mode: string; document?: string; reply?: string; error?: string; results?: Result[];
+  sent: string; mode: string; document?: string; doc?: string; reply?: string; error?: string; results?: Result[];
   offer?: { id: string; source: string }; revision?: number;
 };
 
@@ -101,23 +102,47 @@ export function useThread(d: Desk, mode: Mode, all: Tool[], active: Tool[]) {
         update({ revision: d.revision });
         return;
       }
-      const answer = await sendChat({
-        messages: context(turns,text), tools: active, focus: mode.instruction, canvas: studio.canvas, scores: studio.scan.scores,
-      }, signal, draft => {
+      const input = {
+        program: d.workspace.source ?? defaultSource,
+        messages: context(turns,text), tools: active, focus: mode.instruction, canvas: studio.canvas, documents: studio.docs, scores: studio.scan.scores,
+      };
+      const answer = await sendChat(input, signal, draft => {
         if (signal.aborted) return;
         setPending('Writing in canvas');
         studio.stream(draft);
       });
       if (signal.aborted) throw Error('Stopped.');
-      if (answer.type === 'canvas') {
-        const canvas = studio.apply(answer.patch,answer.goal);
+      if (answer.type === 'source') {
+        let proposal = answer;
+        let check = validateWorkspace({ ...d.workspace, source: answer.source });
+        if (!check.ok) {
+          setPending('Fixing Workspace.jsx');
+          const correction = 'Your previous Workspace.jsx did not compile. Use write_source to fix it. ' +
+            check.errors.join(' ') + ' Previous attempt as data: ' + JSON.stringify(answer.source);
+          const repaired = await sendChat({ ...input, messages: [...input.messages,
+            { role: 'assistant', content: 'I tried to update Workspace.jsx.' },
+            { role: 'user', content: correction.slice(0,12000) }] }, signal, () => {});
+          if (signal.aborted) throw Error('Stopped.');
+          if (repaired.type !== 'source') throw Error('Could not repair Workspace.jsx. Your previous version is unchanged.');
+          proposal = repaired;
+          check = validateWorkspace({ ...d.workspace, source: proposal.source });
+          if (!check.ok) throw Error(check.errors.join(' '));
+        }
+        if (!await d.saveSource(proposal.source)) throw Error('Workspace unchanged. Check for pending edits or refresh.');
+        update({ reply: proposal.text });
+      } else if (answer.type === 'canvas') {
+        const canvas = answer.create ? studio.create(answer.patch,answer.goal) : studio.apply(answer.patch,answer.goal);
         setLatest([]);
-        update({ reply: answer.text, document: canvas.title || 'Draft' });
+        update({ reply: answer.text, document: canvas.title || 'Draft', doc: canvas.id });
+      } else if (answer.type === 'switch') {
+        if (!studio.select(answer.id)) throw Error('That draft is not open in this chat.');
+        const title = studio.docs.items.find(item => item.id === answer.id)?.title;
+        update({ reply: answer.text, document: title || 'Draft', doc: answer.id });
       } else if (answer.type === 'run') {
         const instrument = active.find(t => t.id === answer.id)?.kind;
         if (studio.open && (instrument === 'pangram' || instrument === 'length')) {
           studio.apply({ meters: Array.from(new Set([...studio.meters, instrument])) });
-          update({ reply: 'Opened the meter for the current draft.', document: studio.canvas?.title || 'Draft' });
+          update({ reply: 'Opened the meter for the current draft.', document: studio.canvas?.title || 'Draft', doc: studio.id });
           return;
         }
         const reply = [...turns].reverse().map(answerText).find(Boolean);

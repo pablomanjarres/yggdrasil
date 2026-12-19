@@ -1,11 +1,15 @@
 import type { Score } from '../bench/engine';
 import type { Canvas } from './canvas';
+import type { Summary } from './documents';
 import type { Tool } from '../../../src/core/tools';
 
+// create opens the patch as a new independent draft; switch reopens an existing draft by id.
 export type Answer = { type: 'message' | 'plan'; text: string } | { type: 'run'; id: string }
-  | { type: 'canvas'; text: string; goal?: number; patch: Partial<Canvas> };
+  | { type: 'canvas'; text: string; goal?: number; patch: Partial<Canvas>; create?: boolean }
+  | { type: 'source'; source: string; text: string }
+  | { type: 'switch'; id: string; text: string };
 type Input = {
-  tools: Tool[]; scores?: Score; focus: string; canvas: Canvas | null;
+  tools: Tool[]; program?: string; scores?: Score; focus: string; canvas: Canvas | null; documents?: Summary;
   messages: { role: string; content: string }[];
 };
 
