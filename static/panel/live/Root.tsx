@@ -39,20 +39,24 @@ function useStyles(code: Code) {
 type Props = { d: Desk; sidebar: ReactNode; topbar: ReactNode; children: ReactNode; classes: string; shade: ReactNode };
 export function Root({ d, sidebar, topbar, children, classes, shade }: Props) {
   const [paused, pause] = useState(false);
-  const [loaded, load] = useState<{ code: Code; programs: Programs; error?: string }>();
+  const [loaded, load] = useState<{ key: string; programs: Programs; error?: string }>();
   const personal = d.workspace.code ?? empty;
   const code = paused ? empty : personal;
   const active = !!Object.keys(personal).length;
   useEffect(() => { pause(false); }, [d.revision]);
   const data = useMemo(() => ({ issue: d.data?.issue ?? null, facts: d.data?.facts ?? [], partial: d.data?.partial ?? true, input: d.liveInput }),
     [d.data,d.liveInput]);
+  // A CSS-only edit must keep the same compiled functions and their live tool state.
+  const key = useMemo(() => JSON.stringify([
+    d.profile, Object.entries(code).filter(([name]) => name.endsWith('.tsx')).sort(([a],[b]) => a.localeCompare(b)),
+  ]), [code, d.profile]);
   useEffect(() => {
     let stale = false;
-    prepare(code, data).then(programs => !stale && load({ code, programs }))
-      .catch(error => !stale && load({ code, programs: {}, error: String(error) }));
+    prepare(code, data).then(programs => !stale && load({ key, programs }))
+      .catch(error => !stale && load({ key, programs: {}, error: String(error) }));
     return () => { stale = true; };
-  }, [code]);
-  const current = loaded?.code === code ? loaded : undefined;
+  }, [key]);
+  const current = loaded?.key === key ? loaded : undefined;
   const styleError = useStyles(current && !current.error ? code : empty);
   const shell = useRef<HTMLDivElement>(null);
   // A personal background can be dark even with the light preference selected.
@@ -66,7 +70,7 @@ export function Root({ d, sidebar, topbar, children, classes, shade }: Props) {
       return c <= 0.04045 ? c/12.92 : ((c+0.055)/1.055) ** 2.4;
     });
     el.dataset.paper = 0.2126*r + 0.7152*g + 0.0722*b < 0.18 ? 'dark' : 'light';
-  }, [current, classes, d.workspace.accent]);
+  }, [current, code, classes, d.workspace.accent]);
   const problem = current?.error || styleError;
   // Reparent the same page node when a new shell changes the DOM hierarchy.
   // The conversation, unsent input and open documents keep their React state.
