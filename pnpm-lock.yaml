@@ -1378,3 +1378,201 @@ packages:
 
   w3c-keyname@2.2.8:
     resolution: {integrity: sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==}
+
+  why-is-node-running@2.3.0:
+    resolution: {integrity: sha512-hUrmaWBdVDcxvYqnyh09zunKzROWjbZTiNy8dBEjkS7ehEDQibXJ7XvlmtbwuTclUiIyN+CyXQD4Vmko8fNm8w==}
+    engines: {node: '>=8'}
+    hasBin: true
+
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
+snapshots:
+
+  '@alloc/quick-lru@5.3.0': {}
+
+  '@atlaskit/adf-schema-generator@4.0.5':
+    dependencies:
+      '@atlaskit/editor-prosemirror': 9.1.0
+      '@babel/runtime': 7.29.20
+      lodash: 4.18.1
+
+  '@atlaskit/adf-schema@56.7.3(react@19.2.7)':
+    dependencies:
+      '@atlaskit/adf-schema-generator': 4.0.5
+      '@atlaskit/editor-prosemirror': 8.0.3
+      '@atlaskit/platform-feature-flags': 2.2.2(react@19.2.7)
+      '@atlaskit/tmp-editor-statsig': 147.1.0(react@19.2.7)
+      '@babel/runtime': 7.29.20
+      css-color-names: 0.0.4
+      linkify-it: 5.0.4
+      memoize-one: 6.0.0
+    transitivePeerDependencies:
+      - react
+
+  '@atlaskit/atlassian-context@1.2.0(react@19.2.7)':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      react: 19.2.7
+
+  '@atlaskit/atlassian-context@2.2.0(react@19.2.7)':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      react: 19.2.7
+
+  '@atlaskit/browser-apis@1.2.0(react@19.2.7)':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      react: 19.2.7
+
+  '@atlaskit/ds-lib@2.7.0(@types/react@19.3.4)(react@19.2.7)':
+    dependencies:
+      '@atlaskit/platform-feature-flags': 0.3.0
+      '@babel/runtime': 7.29.20
+      bind-event-listener: 3.0.0
+      react: 19.2.7
+      react-uid: 2.4.0(@types/react@19.3.4)(react@19.2.7)
+    transitivePeerDependencies:
+      - '@types/react'
+
+  '@atlaskit/editor-prosemirror@8.0.3':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      prosemirror-commands: 1.7.1
+      prosemirror-dropcursor: 1.8.2
+      prosemirror-history: 1.5.0
+      prosemirror-keymap: 1.2.3
+      prosemirror-markdown: 1.13.2
+      prosemirror-model: 1.25.4
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+      prosemirror-utils: 1.2.2(prosemirror-model@1.25.4)(prosemirror-state@1.4.4)
+      prosemirror-view: 1.41.5
+
+  '@atlaskit/editor-prosemirror@9.1.0':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      prosemirror-commands: 1.7.1
+      prosemirror-dropcursor: 1.8.2
+      prosemirror-history: 1.5.0
+      prosemirror-keymap: 1.2.3
+      prosemirror-markdown: 1.13.4
+      prosemirror-model: 1.25.9
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.12.0
+      prosemirror-utils: 1.2.2(prosemirror-model@1.25.9)(prosemirror-state@1.4.4)
+      prosemirror-view: 1.41.9
+
+  '@atlaskit/feature-gate-js-client@6.0.2(react@19.2.7)':
+    dependencies:
+      '@atlaskit/atlassian-context': 1.2.0(react@19.2.7)
+      '@babel/runtime': 7.29.20
+      '@statsig/client-core': 3.30.2
+      '@statsig/js-client': 3.30.2
+      eventemitter3: 4.0.7
+    transitivePeerDependencies:
+      - react
+
+  '@atlaskit/feature-gate-js-client@8.2.0(react@19.2.7)':
+    dependencies:
+      '@atlaskit/atlassian-context': 2.2.0(react@19.2.7)
+      '@atlaskit/flag-client': 1.2.2
+      '@babel/runtime': 7.29.20
+      '@statsig/client-core': 3.30.2
+      '@statsig/js-client': 3.30.2
+      eventemitter3: 4.0.7
+    transitivePeerDependencies:
+      - react
+
+  '@atlaskit/flag-client@1.2.2':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      hash-wasm: 4.13.0
+
+  '@atlaskit/interaction-context@4.3.1(react@19.2.7)':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      react: 19.2.7
+
+  '@atlaskit/platform-feature-flags@0.3.0':
+    dependencies:
+      '@babel/runtime': 7.29.20
+
+  '@atlaskit/platform-feature-flags@2.2.2(react@19.2.7)':
+    dependencies:
+      '@atlaskit/feature-gate-js-client': 8.2.0(react@19.2.7)
+      '@babel/runtime': 7.29.20
+    transitivePeerDependencies:
+      - react
+
+  '@atlaskit/react-compiler-gating@0.2.7(react@19.2.7)':
+    dependencies:
+      '@atlaskit/feature-gate-js-client': 8.2.0(react@19.2.7)
+      '@babel/runtime': 7.29.20
+    transitivePeerDependencies:
+      - react
+
+  '@atlaskit/react-ufo@7.13.0(react@19.2.7)':
+    dependencies:
+      '@atlaskit/atlassian-context': 1.2.0(react@19.2.7)
+      '@atlaskit/browser-apis': 1.2.0(react@19.2.7)
+      '@atlaskit/feature-gate-js-client': 6.0.2(react@19.2.7)
+      '@atlaskit/interaction-context': 4.3.1(react@19.2.7)
+      '@atlaskit/platform-feature-flags': 2.2.2(react@19.2.7)
+      '@atlaskit/react-compiler-gating': 0.2.7(react@19.2.7)
+      '@babel/runtime': 7.29.20
+      '@opentelemetry/api': 1.10.0
+      bind-event-listener: 3.0.0
+      bowser-ultralight: 1.0.6
+      react: 19.2.7
+      scheduler: 0.23.2
+      uuid: 11.1.1
+
+  '@atlaskit/tmp-editor-statsig@147.1.0(react@19.2.7)':
+    dependencies:
+      '@atlaskit/feature-gate-js-client': 6.0.2(react@19.2.7)
+      '@atlaskit/platform-feature-flags': 2.2.2(react@19.2.7)
+      '@atlaskit/react-ufo': 7.13.0(react@19.2.7)
+      '@babel/runtime': 7.29.20
+      react: 19.2.7
+
+  '@atlaskit/tokens@1.61.0(@types/react@19.3.4)(react@19.2.7)':
+    dependencies:
+      '@atlaskit/ds-lib': 2.7.0(@types/react@19.3.4)(react@19.2.7)
+      '@atlaskit/platform-feature-flags': 0.3.0
+      '@babel/runtime': 7.29.20
+      '@babel/traverse': 7.29.20
+      '@babel/types': 7.29.20
+      bind-event-listener: 3.0.0
+      react: 19.2.7
+    transitivePeerDependencies:
+      - '@types/react'
+      - supports-color
+
+  '@babel/code-frame@7.29.20':
+    dependencies:
+      '@babel/helper-validator-identifier': 7.29.20
+      js-tokens: 4.0.0
+      picocolors: 1.1.1
+
+  '@babel/generator@7.29.21':
+    dependencies:
+      '@babel/parser': 7.29.21
+      '@babel/types': 7.29.20
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
+      jsesc: 3.1.0
+
+  '@babel/helper-globals@7.29.17': {}
+
+  '@babel/helper-string-parser@7.29.20': {}
+
+  '@babel/helper-validator-identifier@7.29.20': {}
+
+  '@babel/parser@7.29.21':
+    dependencies:
+      '@babel/types': 7.29.20
+
+  '@babel/runtime@7.29.20': {}
