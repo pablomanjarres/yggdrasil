@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "noEmit": true,
     "allowJs": true,
     "incremental": true,
     "plugins": [{ "name": "next" }]
