@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, CircleStop, GitBranch, Plus, SlidersHorizontal, WandSparkles, Workflow, X } from 'lucide-react';
+import { ArrowUpIcon, StopCircleIcon, GitBranchIcon, PlusIcon, SlidersHorizontalIcon, MagicWandIcon, FlowArrowIcon, XIcon } from '@phosphor-icons/react';
 import type { Tool } from '../../../src/core/tools';
 import type { Desk } from '../useDesk';
+import { ProductMark } from '../ProductMark';
 import { Grove } from '../Grove';
 import { Widgets } from './Widgets';
 import { Modes } from './ModePicker';
@@ -65,6 +66,22 @@ export function Workbench({ d }: { d: Desk }) {
     void session.send(text,selected,label);
     setInput(''); setTarget('');
   }
+  useEffect(() => {
+    d.attach.current = (title, text) => {
+      const prefix = (input ? input + '\n\n' : '') + '[' + title + ']\n';
+      const room = 12000 - prefix.length;
+      if (room < 80) {
+        d.setNotice({ text: 'Shorten the message before attaching more context.' });
+        return;
+      }
+      const shortened = text.length > room;
+      setInput(prefix + (shortened ? text.slice(0, room - 40) + '\n[… truncated]' : text));
+      if (shortened) d.setNotice({ text: 'Excerpt added. Select a smaller section to send it in full.' });
+      if (window.innerWidth <= 900) d.setSurface(null);
+      choose();
+    };
+    return () => { d.attach.current = null; };
+  });
   const changeRequest = (value: string) => { setInput(value); choose('/change'); };
   const reuse = (text: string) => { setInput(text.slice(0,12000)); choose(); };
   const refine = (t: Tool) => changeRequest('Change ' + t.name + ' to ');
@@ -91,9 +108,9 @@ export function Workbench({ d }: { d: Desk }) {
       <div className="input-area">
         <div className="message-box">
           {(plan || plugin || chain) && <div className="selection">
-            {plugin ? <Badge t={plugin}/> : plan ? <WandSparkles/> : <Workflow/>}
+            {plugin ? <Badge t={plugin}/> : plan ? <MagicWandIcon weight="duotone"/> : <FlowArrowIcon/>}
             <span>{plugin?.name ?? (plan ? 'Change harness' : sequence.map(t=>t.name).join(' → '))}</span>
-            <button className="icon" aria-label="Back to chat" onClick={() => choose()}><X/></button>
+            <button className="icon" aria-label="Back to chat" onClick={() => choose()}><XIcon/></button>
           </div>}
           <textarea aria-label="Message" ref={field} value={input} rows={2} maxLength={plan ? 1000 : 12000}
             placeholder={plan ? 'Describe a widget, skill or layout change…' : plugin || chain ?
@@ -103,40 +120,40 @@ export function Workbench({ d }: { d: Desk }) {
               if (e.key === 'Escape') choose();
             }} onChange={e => setInput(e.target.value)}/>
           <div className="compose-actions">
-            <button className="icon" aria-label="Choose a tool" title="Choose a tool" onClick={() => menu.current?.showModal()}><Plus/></button>
+            <button className="icon" aria-label="Choose a tool" title="Choose a tool" onClick={() => menu.current?.showModal()}><PlusIcon/></button>
             <Modes selected={mode} custom={custom} choose={change} save={save} tools={all} disabled={busy}/>
             <div className="grow"/>
             <button className="small reshape" title="Change harness" aria-label="Change harness" onClick={() => choose('/change')}>
-              <WandSparkles/><span>Change harness</span></button>
-            {pending ? <button className="submit" aria-label="Stop" onClick={session.stop}><CircleStop/></button> :
+              <MagicWandIcon weight="duotone"/><span>Change harness</span></button>
+            {pending ? <button className="submit" aria-label="Stop" onClick={session.stop}><StopCircleIcon/></button> :
               <button className="submit" aria-label="Send" disabled={busy || !canRun || (chain && !sequence.length)}
-                onClick={() => submit()}><ArrowUp/></button>}
+                onClick={() => submit()}><ArrowUpIcon weight="bold"/></button>}
           </div>
         </div>
         <p className="usage">{plan ? 'Claude sees your request and plugin settings. Review before applying.' :
           Array.isArray(action) ? (services ? 'Sends text to ' + services + '. Nothing is posted.' : 'Runs locally.') :
-          providers.model ? 'Claude · ' + active.length + ' tools · Recent replies and generated drafts in context' : 'Claude unavailable · Local tools still work'}</p>
+          providers.model ? <><ProductMark product="claude"/>Claude · {active.length} tools · Recent replies and generated drafts in context</> : 'Claude unavailable · Local tools still work'}</p>
         {empty && <div className="ideas">
           <button onClick={() => reuse(example)}>Load example</button>
-          <button onClick={() => changeRequest(idea)}><GitBranch/>Add a release notes widget</button>
+          <button onClick={() => changeRequest(idea)}><GitBranchIcon/>Add a release notes widget</button>
         </div>}
       </div>
     </div>
     <dialog ref={menu} aria-label="Choose a tool" onClick={e => { if (e.target === menu.current) menu.current.close(); }}>
       <div className="panel tool-menu">
         <div className="section-heading"><h2>{mode.name} tools</h2>
-          <button className="icon" onClick={() => menu.current?.close()} aria-label="Close tools"><X/></button></div>
+          <button className="icon" onClick={() => menu.current?.close()} aria-label="Close tools"><XIcon/></button></div>
         {tools.map(t => <div className="face" key={t.id}>
           <button className="option" disabled={!t.enabled} onClick={() => choose(t.id)}><Badge t={t}/>{t.name}
             <small>{!t.enabled ? 'Disabled' : external([t]) || 'Local'}</small></button>
           <button className="icon" aria-label={'Configure ' + t.name} onClick={() => { menu.current?.close(); d.configure(t); }}>
-            <SlidersHorizontal/></button>
+            <SlidersHorizontalIcon/></button>
         </div>)}
         <button className="option" disabled={!sequence.length} onClick={() => choose('/workflow')}>
-          <Workflow/><span>Run workflow<small>{sequence.map(t=>t.name).join(' → ') || 'No automatic steps'}</small></span></button>
+          <FlowArrowIcon/><span>Run workflow<small>{sequence.map(t=>t.name).join(' → ') || 'No automatic steps'}</small></span></button>
         <footer>
           <button onClick={() => { menu.current?.close(); d.setPanel('import'); }}>Import plugin</button>
-          <button onClick={() => { menu.current?.close(); d.create(); }}><Plus/>Add plugin</button>
+          <button onClick={() => { menu.current?.close(); d.create(); }}><PlusIcon/>Add plugin</button>
         </footer>
       </div>
     </dialog>
