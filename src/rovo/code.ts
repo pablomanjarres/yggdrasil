@@ -58,6 +58,25 @@ function quoteStyleTokens(source: string) {
   return text;
 }
 
+// The action sometimes mixes escaped and literal line breaks in the same JSON string.
+// Preserve code whitespace without rewriting quoted text, escapes or JSON structure.
+function escapeCodeWhitespace(json: string) {
+  let quoted = false, result = '';
+  for (let i = 0; i < json.length; i++) {
+    const ch = json[i];
+    if (quoted && ch === '\\' && i + 1 < json.length) {
+      result += ch + json[++i];
+      continue;
+    }
+    if (ch === '"') quoted = !quoted;
+    if (quoted && ch === '\n') result += '\\n';
+    else if (quoted && ch === '\r') result += '\\r';
+    else if (quoted && ch === '\t') result += '\\t';
+    else result += ch;
+  }
+  return result;
+}
+
 /** Edits arrive as a JSON object of file name to complete contents, or null to reset that file. */
 function writeInputs(payload: unknown): { edits: unknown; baseRevision: number } {
   if (!isRecord(payload)) throw new RequestError('invalid-input', 'payload must be an object');
@@ -66,7 +85,7 @@ function writeInputs(payload: unknown): { edits: unknown; baseRevision: number }
   if (typeof edits === 'string') {
     if (edits.length > MAX_EDITS_LENGTH) throw new RequestError('invalid-input', `edits exceed ${MAX_EDITS_LENGTH} characters`);
     try {
-      edits = JSON.parse(edits);
+      edits = JSON.parse(escapeCodeWhitespace(edits));
     } catch {
       throw new RequestError('invalid-input', `edits must be a JSON object of file name to complete contents. ${GUIDANCE}`);
     }
