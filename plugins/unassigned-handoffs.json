@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "unassigned-handoffs",
+  "version": 1,
+  "name": "Unassigned handoffs",
+  "capability": "jira.links.read",
+  "relation": "blocks",
+  "status": "open",
+  "assignee": "unassigned",
+  "fields": ["key", "summary"],
+  "view": "count"
+}

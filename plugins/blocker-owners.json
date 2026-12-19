@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "blocker-owners",
+  "version": 1,
+  "name": "Blocker owners",
+  "capability": "jira.links.read",
+  "relation": "blockedBy",
+  "status": "open",
+  "assignee": "any",
+  "fields": ["key", "assignee", "status"],
+  "view": "list"
+}

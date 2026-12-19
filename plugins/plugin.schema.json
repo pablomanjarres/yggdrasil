@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal Jira plugin",
+  "description": "A declarative, read-only view of Jira issue links. Plugins hold no code, prompts, styling or user data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "version", "name", "capability", "relation", "status", "assignee", "fields", "view"],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of this plugin format.",
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "description": "Stable slug: lowercase letters, digits and single inner hyphens, starting with a letter.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z](?:-?[a-z0-9])*$(?!\\n)"
+    },
+    "version": {
+      "description": "Plugin revision, increased on every change.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "description": "Display name: ASCII letters, digits and single spaces between words.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$(?!\\n)"
+    },
+    "capability": {
+      "description": "The only permission a plugin may use: reading issue links.",
+      "const": "jira.links.read"
+    },
+    "relation": {
+      "description": "Link direction from the current issue.",
+      "enum": ["blockedBy", "blocks", "any"]
+    },
+    "status": {
+      "description": "Status category of the linked issues to include.",
+      "enum": ["open", "done", "any"]
+    },
+    "assignee": {
+      "description": "Assignment state of the linked issues to include.",
+      "enum": ["assigned", "unassigned", "any"]
+    },
+    "fields": {
+      "description": "Columns in display order, shown in the list or in the drilldown behind a count. Must include the issue key.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["key", "status", "assignee", "summary"] },
+      "contains": { "const": "key" }
+    },
+    "view": {
+      "description": "Show matching issues as a list, or as a count that opens the list.",
+      "enum": ["list", "count"]
+    }
+  }
+}
