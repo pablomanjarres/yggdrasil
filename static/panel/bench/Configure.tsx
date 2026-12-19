@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, CopyPlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon, CopySimpleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { type Tool, validateTool, exportTool } from '../../../src/core/tools';
 import { validateWorkspace } from '../../../src/store';
 import { Options } from '../Options';
@@ -15,7 +15,7 @@ export function Picker({ d }: { d: Desk }) {
     {templates().map(t => <button className="option" key={t.id} onClick={() => d.configure(duplicate(t, deck(d.workspace)))}>
       <Badge t={t}/><span><strong>{t.kind === 'skill' ? 'Custom skill' : t.name}</strong>
         <small>{{ reply: 'Draft a response to a pasted post', pangram: 'Check a draft inside your workspace',
-          length: 'Count words or characters locally', skill: 'Describe a new text transformation' }[t.kind]}</small></span><Plus/>
+          length: 'Count words or characters locally', skill: 'Describe a new text transformation' }[t.kind]}</small></span><PlusIcon/>
     </button>)}
     <footer><button onClick={() => d.setPanel('import')}>Import plugin</button></footer>
   </>;
@@ -75,15 +75,15 @@ export function Configure({ d }: { d: Desk }) {
       <label><input type="checkbox" checked={tool.enabled}
         onChange={() => setTool({ ...tool, enabled: !tool.enabled })}/> Enabled</label>
       <div className="grow"/>Step {position + 1}
-      <button className="icon" aria-label="Move earlier" disabled={!position} onClick={() => setPosition(position - 1)}><ArrowUp/></button>
-      <button className="icon" aria-label="Move later" disabled={position >= others.length} onClick={() => setPosition(position + 1)}><ArrowDown/></button>
+      <button className="icon" aria-label="Move earlier" disabled={!position} onClick={() => setPosition(position - 1)}><ArrowUpIcon weight="bold"/></button>
+      <button className="icon" aria-label="Move later" disabled={position >= others.length} onClick={() => setPosition(position + 1)}><ArrowDownIcon/></button>
     </div>
     {!valid.ok && <p role="alert">{valid.errors[0]}</p>}
     {valid.ok && !validation.ok && <p role="alert">{validation.errors[0]}</p>}
     <div className="actions">
       {index >= 0 && <>
-        <button disabled={!validation.ok} onClick={() => d.configure(duplicate(tool, items))}><CopyPlus/>Duplicate</button>
-        <button onClick={() => d.preview({ ...d.workspace, tools: others })}><Trash2/>Remove</button>
+        <button disabled={!validation.ok} onClick={() => d.configure(duplicate(tool, items))}><CopySimpleIcon/>Duplicate</button>
+        <button onClick={() => d.preview({ ...d.workspace, tools: others })}><TrashIcon/>Remove</button>
       </>}
       <button disabled={!valid.ok} onClick={() => setSharing(!sharing)}>Share a copy</button>
     </div>
