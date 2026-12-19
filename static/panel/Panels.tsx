@@ -44,7 +44,7 @@ function Guide({ d }: { d: Desk }) {
     <footer><button className="primary" onClick={() => d.setPanel('layout')}>Customize</button></footer>
   </>;
   return <>
-    <p>{hosted ? 'Open Rovo to draft a tool. Refresh here to review it.' :
+    <p>{hosted ? 'Ask Rovo to edit your Workspace.jsx or build a tool. Your view updates automatically. Use Undo to restore the last revision.' :
       'This local workspace uses sample issues and fixed shortcuts. Rovo is available only in Jira.'}</p>
     <h3>Try a shortcut</h3>
     {['Show open blockers', 'Show unassigned handoffs', 'List all links'].map(q =>
