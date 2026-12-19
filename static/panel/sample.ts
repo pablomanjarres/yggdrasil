@@ -2,7 +2,7 @@ import type { Fact } from '../../src/core';
 import type { JiraReadResult } from '../../src/jira';
 import { createStore, type StorageAdapter } from '../../src/store';
 
-type Ticket = Required<Omit<Fact, 'direction'>>;
+type Ticket = Required<Omit<Fact, 'direction' | 'otherBlockers'>>;
 function ticket(id: string, summary: string, status: string, assignee: string | null): Ticket {
   const statusCategory = status === 'Done' ? 'done' : status === 'To do' ? 'new' : 'indeterminate';
   return { id, key: 'PAY-' + id, summary, status, statusCategory, assignee };
@@ -12,7 +12,7 @@ const links: Fact[] = [
   { ...ticket('7', 'Fix duplicate payment retries', 'In progress', 'Ada'), direction: 'blockedBy' },
   { ...ticket('8', 'Verify the webhook signature', 'To do', null), direction: 'blockedBy' },
   { ...ticket('9', 'Update the checkout SDK', 'Done', 'Ada'), direction: 'blockedBy' },
-  { ...ticket('10', 'Roll out to all merchants', 'To do', null), direction: 'blocks' },
+  { ...ticket('10', 'Roll out to all merchants', 'To do', null), direction: 'blocks', otherBlockers: [] },
   { ...ticket('11', 'Document the rollback steps', 'To do', null), direction: 'other' },
 ];
 export const tickets = [release, ...links];
@@ -21,8 +21,9 @@ export function sampleRead(key: string): JiraReadResult {
   if (!issue) throw Error('Choose an issue from the sample project.');
   const link = links.find(t => t.key === key);
   const reversed = { blocks: 'blockedBy', blockedBy: 'blocks', other: 'other' } as const;
-  const facts = link ? [{ ...release, direction: reversed[link.direction] }] : links;
-  return { issue: { key, summary: issue.summary ?? '', status: issue.status ?? '' }, facts, partial: false, reasons: [] };
+  const otherBlockers = links.filter(f => f.direction === 'blockedBy' && f.statusCategory !== 'done' && f.key !== key).map(f => f.key);
+  const facts = link ? [{ ...release, direction: reversed[link.direction], otherBlockers }] : links;
+  return { issue: { key, summary: issue.summary ?? '', status: issue.status ?? '', statusCategory: issue.statusCategory }, facts, partial: false, reasons: [] };
 }
 
 const prefix = 'yggdrasil.sample.v1.';

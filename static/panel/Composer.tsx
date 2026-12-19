@@ -2,6 +2,7 @@ import { ArrowUpIcon, BarricadeIcon, CaretDownIcon, KeyboardIcon, PlusIcon, Slid
   UserCircleDashedIcon } from '@phosphor-icons/react';
 import { defaults } from '../../src/live/files';
 import { backgroundColor } from '../../src/live/intent';
+import { chartRequest, charts } from '../../src/live/chart';
 import { themeWithBackground } from '../../src/live/palette';
 import { shortcut } from '../../src/core/commands';
 import { enabledPlugins } from '../../src/store';
@@ -15,8 +16,13 @@ export function Composer({ d, title, compact, review }: { d: Desk; title: string
   const { query, setQuery } = d;
   const enabled = enabledPlugins(d.workspace);
   const color = backgroundColor(query);
+  const chart = chartRequest(query);
   async function send() {
     if (!query.trim() || d.busy) return;
+    if (chart) {
+      if (await d.addChart(chart)) setQuery(current => current === query ? '' : current);
+      return;
+    }
     if (color) {
       const css = d.workspace.code?.['theme.css'] ?? defaults['theme.css'];
       const next = themeWithBackground(css, color);
@@ -55,12 +61,12 @@ export function Composer({ d, title, compact, review }: { d: Desk; title: string
       <div className="flex items-center gap-2">
         <button className="icon add" type="button" onClick={() => d.edit()} aria-label="Make a tool" title="Make a tool"><PlusIcon/></button>
         <button className="mode" type="button" onClick={() => d.setPanel('help')}>
-          {color ? <span className="size-3 rounded-full border" style={{ background: color }}/> :
+          {chart ? <UserCircleDashedIcon/> : color ? <span className="size-3 rounded-full border" style={{ background: color }}/> :
             hosted ? <ProductMark product="rovo"/> : <KeyboardIcon weight="duotone"/>}
-          {color ? 'Personal theme' : hosted ? 'Ask Rovo' : 'Shortcuts'}<CaretDownIcon/>
+          {chart ? charts[chart].label : color ? 'Personal theme' : hosted ? 'Ask Rovo' : 'Shortcuts'}<CaretDownIcon/>
         </button>
         <div className="grow"/>
-        <button className="submit" disabled={d.busy || !query.trim()} aria-label={color ? 'Apply background' : hosted ? 'Ask Rovo' : 'Run shortcut'}><ArrowUpIcon weight="bold"/></button>
+        <button className="submit" disabled={d.busy || !query.trim()} aria-label={chart ? 'Open personal chart' : color ? 'Apply background' : hosted ? 'Ask Rovo' : 'Run shortcut'}><ArrowUpIcon weight="bold"/></button>
       </div>
     </form>
     {!review && <div className="starters">

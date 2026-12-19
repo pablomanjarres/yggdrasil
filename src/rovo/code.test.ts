@@ -16,6 +16,23 @@ function setup() {
 }
 
 describe('app code actions', () => {
+  it('installs a working owner chart for the principal, preserving personal edits on repeat', async () => {
+    const { actions, store } = setup();
+    const add = (side: string, baseRevision: number) => actions.buildOwnerChart({ side, baseRevision, accountId: B }, principal(A));
+    await expect(add('ambiguous', 0)).rejects.toEqual(code('invalid-input'));
+    await expect(actions.buildOwnerChart({side:'waiting',baseRevision:0}, {})).rejects.toEqual(code('unauthenticated'));
+    const path = 'tools/WaitingOwners.tsx';
+    expect(await add('waiting', 0)).toMatchObject({revision:1, changed:true, files:[path]});
+    expect((await store.current(B)).workspace.code).toBeUndefined();
+    await expect(add('blockers', 0)).rejects.toEqual(code('stale-revision'));
+    expect(await add('waiting', 1)).toMatchObject({revision:1, changed:false});
+    await actions.writeAppCode({edits:{[path]: TIMER},baseRevision:1}, principal(A));
+    expect(await add('waiting', 2)).toMatchObject({changed:false});
+    expect((await store.current(A)).workspace.code?.[path]).toBe(TIMER);
+    expect(await add('blockers', 2)).toMatchObject({files:['tools/BlockerOwners.tsx']});
+    expect((await store.undo(A, 3)).workspace.code).toEqual({[path]: TIMER});
+  });
+
   it('reads the catalog and one current file with the revision', async () => {
     const { actions } = setup();
     expect(await actions.readAppCode({}, principal(A))).toEqual({

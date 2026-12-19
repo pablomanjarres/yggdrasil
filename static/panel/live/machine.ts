@@ -1,6 +1,7 @@
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import { transform } from 'sucrase';
 import variant from './generated/variant.mjs';
+import { dependencies } from '../../../src/core/dependencies';
 
 const engine = newQuickJSWASMModuleFromVariant(variant);
 
@@ -65,7 +66,7 @@ export async function compile(text: string): Promise<Program> {
       ctx.runtime.setMaxStackSize(320 * 1024);
       const deadline = Date.now() + 100;
       ctx.runtime.setInterruptHandler(() => Date.now() > deadline);
-      const input = JSON.stringify({ props, slots, state, event });
+      const input = JSON.stringify({ props: { ...props, ...dependencies(props) }, slots, state, event });
       const res = ctx.evalCode(script + '(JSON.parse(' + JSON.stringify(input) + '))');
       if (res.error) {
         res.error.dispose();

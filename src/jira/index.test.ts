@@ -21,7 +21,7 @@ describe('readLinks', () => {
     const { read, paths } = fakeJira();
     const result = await read('PAY-42');
 
-    expect(result.issue).toEqual({ key: 'PAY-42', summary: 'Checkout ready', status: 'Ready' });
+    expect(result.issue).toEqual({ key: 'PAY-42', summary: 'Checkout ready', status: 'Ready', statusCategory: 'new' });
     expect(result.partial).toBe(false);
     expect(result.reasons).toEqual([]);
     expect(result.facts.map((f) => [f.key, f.direction, f.statusCategory, f.assignee])).toEqual([
@@ -43,7 +43,7 @@ describe('readLinks', () => {
     expect(paths).toContain('/rest/api/3/issue/PAY-42?fields=summary,status,issuelinks');
     const search = paths.find((p) => p.startsWith('/rest/api/3/search/jql'));
     expect(decodeURIComponent(search ?? '')).toBe(
-      '/rest/api/3/search/jql?jql=id in (7,8,9,10,11)&fields=summary,status,assignee&maxResults=20',
+      '/rest/api/3/search/jql?jql=id in (7,8,9,10,11)&fields=summary,status,assignee,issuelinks&maxResults=20',
     );
   });
 

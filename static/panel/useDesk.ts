@@ -1,5 +1,6 @@
 import { checkEdits } from './live/programs';
 import type { Edits } from '../../src/live/files';
+import { ownerChart, type Chart } from '../../src/live/chart';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Fact, Plugin } from '../../src/core';
 import type { Tool } from '../../src/core/tools';
@@ -14,6 +15,7 @@ type Notice = { text: string; error?: boolean };
 
 export function useDesk() {
   const [editor, openEditor] = useState(false);
+  const [requestedTool, showTool] = useState<{path:string}>();
   const [liveInput, setLiveInput] = useState('');
   const [code, setCode] = useState(false);
   const [profile, setProfile] = useState('alex');
@@ -105,6 +107,13 @@ export function useDesk() {
     });
     return saved;
   };
+  async function addChart(which: Chart) {
+    const chart = ownerChart(which, workspace.code);
+    if (!chart.existing && !await saveCode(chart.edits)) return false;
+    showTool({path:chart.path});
+    setNotice({ text: chart.existing ? 'Opened your saved chart' : 'Owner chart added · Only you' });
+    return true;
+  }
   const saveSource = async (source: string) => {
     let saved = false;
     await perform(async () => {
@@ -166,7 +175,7 @@ export function useDesk() {
     sync(); setQuery('');
     setNotice({ text: 'Rovo opened. Your workspace will update here.' });
   });
-  return { liveInput, setLiveInput, editor, openEditor, saveCode, checkCode, code, setCode, saveSource, profile, surface, setSurface, askLocal, attach, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
+  return { discover: host.discover, addChart, requestedTool, liveInput, setLiveInput, editor, openEditor, saveCode, checkCode, code, setCode, saveSource, profile, surface, setSurface, askLocal, attach, switchProfile, workspace, revision, draft, panel, setPanel, page, setPage, query, setQuery,
     data, key, detail, setDetail, active, setActive, editing, setEditing, notice, setNotice,
     busy, ready, locked, dark, setDark, refresh, preview, startTool, edit, apply, discard, undo, ask, create, tool, configure, interfaceFirst, shortcut, selectShortcut,
     thread, newThread: () => { selectShortcut(''); setThread(n => n + 1); setPage('bench'); } };

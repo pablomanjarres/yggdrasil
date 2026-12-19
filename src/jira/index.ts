@@ -1,10 +1,9 @@
 import api, { route } from '@forge/api';
 import type { Fact, ReadResult } from '../core';
-import { LINK_CAP, hasBlocksType, parseRoot, parseSearch } from './parse';
+import { isOpen } from '../core/dependencies';
+import { LINK_CAP, type RootIdentity, type RootIssue, hasBlocksType, parseRoot, parseSearch } from './parse';
 
-export type JiraReadResult = ReadResult & {
-  issue: { key: string; summary: string; status: string };
-};
+export type JiraReadResult = ReadResult & { issue: RootIssue };
 
 export type JiraReadErrorCode = 'invalid-key' | 'denied' | 'not-found' | 'rate-limited' | 'unavailable';
 
@@ -51,24 +50,35 @@ async function readJson(response: JiraResponse | undefined): Promise<unknown> {
   }
 }
 
-/** Adds current assignee, status and summary to link facts with one bounded search. */
-async function enrich(request: JiraRequest, facts: Fact[], reasons: string[]): Promise<Fact[]> {
+/**
+ * Adds current assignee, status and summary to link facts with one bounded search.
+ * The same search returns each linked issue's own links, so an open downstream fact
+ * also gets its other open blockers when that evidence is conclusive.
+ */
+async function enrich(request: JiraRequest, facts: Fact[], root: RootIdentity, reasons: string[]): Promise<Fact[]> {
   const ids = [...new Set(facts.map((fact) => fact.id))];
   if (ids.length === 0) return facts;
   const jql = `id in (${ids.join(',')})`;
   const response = await attempt(
     request,
-    route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status,assignee&maxResults=${String(LINK_CAP)}`,
+    route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status,assignee,issuelinks&maxResults=${String(LINK_CAP)}`,
   );
   const body = await readJson(response);
   if (body === undefined) {
     reasons.push(response?.status === 429 ? 'rate-limited' : 'linked-read-failed');
     return facts;
   }
-  const found = parseSearch(body);
+  const found = parseSearch(body, root);
   return facts.map((fact) => {
     const details = found.get(fact.id);
-    if (details) return { ...fact, ...details };
+    if (details) {
+      const { otherBlockers, ...current } = details;
+      const enriched: Fact = { ...fact, ...current };
+      if (otherBlockers && fact.direction === 'blocks' && isOpen(enriched.statusCategory)) {
+        enriched.otherBlockers = otherBlockers;
+      }
+      return enriched;
+    }
     reasons.push('linked-issue-unavailable');
     return { id: fact.id, key: fact.key, direction: fact.direction };
   });
@@ -91,7 +101,8 @@ export function createLinkReader(request: JiraRequest): (issueKey: string) => Pr
     const root = parseRoot(rootBody, issueKey, blocks !== false);
     const reasons = [...root.reasons];
     if (blocks === false) reasons.push('blocks-link-type-missing');
-    const facts = await enrich(request, root.facts, reasons);
+    const identity: RootIdentity = { key: root.issue.key, ...(root.id !== undefined ? { id: root.id } : {}) };
+    const facts = await enrich(request, root.facts, identity, reasons);
     const unique = [...new Set(reasons)];
     return { issue: root.issue, facts, partial: unique.length > 0, reasons: unique };
   };
