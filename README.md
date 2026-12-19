@@ -19,9 +19,18 @@ The next time you correct the result, the agent can propose a revision. “Skip 
 | --- | --- |
 | Change your layout, colors, tools or agent shortcuts | Describe the change or use the panel controls. Review it and save a personal revision. |
 | Give someone a useful tool | Export one plugin definition. They preview it with their own Jira access and install an independent copy. |
-| Add a capability the harness cannot perform yet | Extend the [MIT-licensed](LICENSE) runtime in source. New permissions and executable code go through a normal Forge release. |
+| Redesign the app or create an interactive tool | Ask in chat. Your TSX and CSS changes take effect together in one personal revision. |
+| Connect a service or add permissions | Extend the [MIT-licensed](LICENSE) host and release the change through Forge. |
 
-The shared app ships once per release. Personal changes are data, so nobody needs to maintain a fork, wait for an admin or deploy to production to change their own setup.
+### Try a personal redesign
+
+Ask “Redesign the app as a midnight console with a violet accent. Add a release bar above the header and build an interactive error rate calculator with requests and errors as inputs.” Try 12 errors in 800 requests. The rate should be 1.5%.
+
+Local chat saves a valid edit automatically. In Jira, confirm the update in Rovo. Open **Edit app source** to browse the [live layouts](src/live/defaults), stylesheets and new files under `tools/`. Choose **Diff** to review manual edits and **Save and run** to apply them. The floating version control lets you pause your changes, reopen the editor or undo the whole revision.
+
+Each tool is a synchronous TSX function with local state and event handlers. It can use the current text, the selected Jira issue and its visible links. State in the tool resets on reload. Saved code stays in your personal revision. The host runs personal code in QuickJS, passes data as JSON and renders supported HTML and SVG elements. The host retains the working controls, access to storage, network calls and Jira permissions. Personal styles apply inside the app. The recovery controls stay outside them.
+
+The build generates a source catalog and translates the pinned QuickJS binary to JavaScript ahead of time. Run `pnpm build` before `pnpm start` on a fresh checkout.
 
 ## Start here
 
@@ -75,7 +84,7 @@ Set the variables you need in an ignored `.env.local` at the repository root and
 | `PANGRAM_API_KEY` | Scan text through the Pangram REST API. The workbench skips scans under 50 words. |
 | `PANGRAM_RUNNER` | Optional absolute path to a trusted local Node adapter when no Pangram key is set. It reads text from stdin and returns JSON with `status` set to `checked` and the fields `fraction_human`, `fraction_ai_assisted` and `fraction_ai`. |
 
-Chat sends the current message, mode instructions, available tool names and recent exchanges to Claude. That context includes Workspace.jsx, the open tab titles and IDs, the active canvas text, image briefs and current Pangram scores. A failed source edit can trigger one repair request. Image files and filenames stay in the tab. Running a plugin on pasted text does not add its raw input to later chat requests. New chat and reload clear the conversation. Text length runs in the browser. A model step sends its input and instructions to Claude. A scan sends the current text to Pangram. **Change with Claude** sends the change request and plugin settings, including skill instructions. Provider usage may incur charges. The app stores configuration revisions per local profile in this browser. Anyone with access to this browser can switch profiles. Saved source includes text written into workspace components. Keep private material out of source.
+Chat sends the current message, mode instructions, available tool names and recent exchanges to Claude. That context includes the app source catalog, personal edits, Workspace.jsx, the open tab titles and IDs, the active canvas text, image briefs and current Pangram scores. A failed source edit can trigger one repair request. Image files and filenames stay in the tab. Running a plugin on pasted text does not add its raw input to later chat requests. New chat and reload clear the conversation. Text length runs in the browser. A model step sends its input and instructions to Claude. A scan sends the current text to Pangram. **Change with Claude** sends the change request and plugin settings, including skill instructions. Provider usage may incur charges. The app stores configuration revisions per local profile in this browser. Anyone with access to this browser can switch profiles. Saved source includes text written into workspace components. Keep private material out of source.
 
 Use **Share a copy** in a plugin’s editor to export its [definition](plugins/personal-tool.schema.json). Importing creates a disabled copy. Review its instructions before enabling it. A definition selects built-in capabilities and display options. It cannot add scripts or endpoints. Try the [release notes plugin](plugins/release-notes.json).
 
@@ -91,7 +100,7 @@ The local Claude and Pangram adapters stay on the local server. The separate Jir
 
 Ask “Build a release workspace with a blocker owners tab, a checklist tab and a floating count of unassigned handoffs.” Rovo reads the current revision and generates JSX. Confirm the change in Jira. Yggdrasil picks up the revision automatically. Open **Workspace.jsx** to inspect or edit the source, preview an edit, or compare it to the active version. **Undo** restores the previous revision. The local workbench supports the same workspace language with sample issues.
 
-[Workspace.jsx](src/surface/default.ts) supports a limited set of components and conditions. Tools in the source run against the selected issue's visible links. Rovo can discover and run them by ID. A checklist keeps its marks while the view is open. Image blocks in Jira hold a brief. Only the local writing canvas accepts photos. The [interpreter](src/surface/index.ts) rejects arbitrary JavaScript, imports, HTML and event handlers. Updates require the current revision and cannot replace an outstanding draft. Changing shared application code or adding new capabilities requires a normal release.
+[Workspace.jsx](src/surface/default.ts) supports a limited set of components and conditions. Tools in the source run against the selected issue's visible links. Rovo can discover and run them by ID. A checklist keeps its marks while the view is open. Image blocks in Jira hold a brief. Only the local writing canvas accepts photos. The [interpreter](src/surface/index.ts) rejects arbitrary JavaScript, imports, HTML and event handlers. Updates require the current revision and cannot replace an outstanding draft. The separate app source editor supports new interactive tools and changes to the surrounding UI.
 
 Build the separate Jira resource with `pnpm build:forge`. For a fresh installation, [sign in to Forge](https://developer.atlassian.com/platform/forge/getting-started/) and [register your own app](https://developer.atlassian.com/platform/forge/cli-reference/register/) to set the app ID locally. Run `forge lint`, then `forge deploy -e development` and `forge install -e development` on a development site. After installation, open **Apps → Yggdrasil** and enter an issue key, or expand **Yggdrasil** on an issue. **Release check** shows open blockers and missing owners. Select **Blocker owners** to preview a saved check. If Rovo is available, ask Yggdrasil to run it on the same issue. See the [Jira app privacy policy](PRIVACY.md) for the data it reads and stores.
 
