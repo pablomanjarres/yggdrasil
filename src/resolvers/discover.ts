@@ -27,11 +27,12 @@ function searchError(status: number): JiraReadError {
   return new JiraReadError('unavailable');
 }
 
-async function search(request: JiraRequest): Promise<unknown[]> {
+async function search(request: JiraRequest, sprint: boolean): Promise<unknown[]> {
+  const jql = sprint ? 'sprint in openSprints() AND ' + DISCOVER_JQL : DISCOVER_JQL;
   let response: JiraResponse;
   try {
     response = await request(
-      route`/rest/api/3/search/jql?jql=${DISCOVER_JQL}&fields=summary,status,issuelinks&maxResults=${String(DISCOVER_LIMIT)}`,
+      route`/rest/api/3/search/jql?jql=${jql}&fields=summary,status,issuelinks&maxResults=${String(DISCOVER_LIMIT)}`,
     );
   } catch {
     throw new JiraReadError('unavailable');
@@ -49,10 +50,10 @@ async function search(request: JiraRequest): Promise<unknown[]> {
 }
 
 /**
- * Counts, for one open issue, the distinct visible open issues it blocks.
+ * Counts distinct visible open issues in one direction.
  * Links whose status category is unknown are never counted.
  */
-function impactOf(issue: unknown): Impact | undefined {
+function impactOf(issue: unknown, direction: 'blocks' | 'blockedBy'): Impact | undefined {
   const fields = isRecord(issue) ? issue.fields : undefined;
   const key = isRecord(issue) ? issue.key : undefined;
   if (typeof key !== 'string' || !ISSUE_KEY.test(key)) return undefined;
@@ -60,19 +61,19 @@ function impactOf(issue: unknown): Impact | undefined {
   const root = parseRoot(issue, key, true);
   const blocked = new Set<string>();
   for (const fact of root.facts) {
-    if (fact.direction !== 'blocks' || !ISSUE_KEY.test(fact.key)) continue;
+    if (fact.direction !== direction || !ISSUE_KEY.test(fact.key)) continue;
     if (isOpen(fact.statusCategory)) blocked.add(fact.id);
   }
   if (blocked.size === 0) return undefined;
   return { key, summary: root.issue.summary, count: blocked.size };
 }
 
-/** Ranks open issues by how many open issues they block, using any read-only request function. */
-export async function discoverWith(request: JiraRequest): Promise<Impact[]> {
+/** Sprint recovery starts from blocked work. Impact analysis starts from the blockers. */
+export async function discoverWith(request: JiraRequest, sprint = false): Promise<Impact[]> {
   const seen = new Set<string>();
   const impacts: Impact[] = [];
-  for (const issue of await search(request)) {
-    const impact = impactOf(issue);
+  for (const issue of await search(request, sprint)) {
+    const impact = impactOf(issue, sprint ? 'blockedBy' : 'blocks');
     if (!impact || seen.has(impact.key)) continue;
     seen.add(impact.key);
     impacts.push(impact);
@@ -81,12 +82,13 @@ export async function discoverWith(request: JiraRequest): Promise<Impact[]> {
 }
 
 /**
- * Global page resolver: the three open issues blocking the most visible open work,
+ * Global page resolver: the top three recent issues for the selected direction,
  * read with the signed-in user's permissions. A failed read throws instead of returning [].
  */
 export async function discover(payload: unknown, context: unknown): Promise<Impact[]> {
   resolverAccount(context);
-  payloadOf(payload, []);
+  const { mode } = payloadOf(payload, ['mode']);
+  if (mode !== undefined && mode !== 'sprint') throw new RequestError('invalid-input');
   requireGlobalPage(context);
-  return discoverWith((path) => api.asUser().requestJira(path));
+  return discoverWith((path) => api.asUser().requestJira(path), mode === 'sprint');
 }
