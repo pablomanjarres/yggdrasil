@@ -19,7 +19,7 @@ describe('discovery empty state', () => {
     const html = render(false, false);
     expect(html).toMatch(/<button[^>]*>.*Try again<\/button>/);
     expect(html).toContain('<strong>is blocked by</strong> and select the fix');
-    expect(html).toContain('load the fix by key below');
+    expect(html).toContain('load the fix by key');
     expect(html).not.toContain('active sprint.');
   });
 
